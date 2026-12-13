@@ -1,5 +1,7 @@
 
+from django.conf import settings
 from django.db import models
+
 from bookings.models import Booking
 
 
@@ -16,6 +18,7 @@ class Payment(models.Model):
         COMPLETED = 'COMPLETED', 'Completed'
         FAILED = 'FAILED', 'Failed'
         REFUNDED = 'REFUNDED', 'Refunded'
+        REJECTED = 'REJECTED', 'Rejected'
 
     booking = models.ForeignKey(
         Booking,
@@ -49,7 +52,44 @@ class Payment(models.Model):
         blank=True,
         null=True
     )
+    recorded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='recorded_payments',
+        blank=True,
+        null=True
+    )
 
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='approved_payments',
+        blank=True,
+        null=True
+    )
+
+    approved_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    rejected_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='rejected_payments',
+        blank=True,
+        null=True
+    )
+
+    rejected_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    rejection_reason = models.TextField(
+        blank=True,
+        null=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)

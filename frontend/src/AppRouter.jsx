@@ -1,0 +1,88 @@
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+
+import App from "./App";
+import Login from "./Login";
+import Home from "./pages/public/Home";
+import Register from "./pages/public/Register";
+
+function getStoredUser() {
+  try {
+    const savedUser = sessionStorage.getItem("hotel_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function RoleRoute({ allowedRoles, children }) {
+  const user = getStoredUser();
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
+function LoginPage() {
+  const navigate = useNavigate();
+
+  const handleLogin = (user) => {
+    if (user.role === "CUSTOMER") {
+      navigate("/my-account");
+    } else if (["ADMIN", "RECEPTIONIST"].includes(user.role)) {
+      navigate("/staff");
+    } else {
+      navigate("/");
+    }
+  };
+
+  return <Login onLogin={handleLogin} />;
+}
+
+function CustomerAccount() {
+  const user = getStoredUser();
+
+  return (
+    <main style={{ padding: "40px", fontFamily: "sans-serif" }}>
+      <h1>Welcome, {user?.username}</h1>
+      <p>Your customer account will be built here.</p>
+    </main>
+  );
+}
+
+function AppRouter() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route
+        path="/staff/*"
+        element={
+          <RoleRoute allowedRoles={["ADMIN", "RECEPTIONIST"]}>
+            <App />
+          </RoleRoute>
+        }
+      />
+
+      <Route
+        path="/my-account"
+        element={
+          <RoleRoute allowedRoles={["CUSTOMER"]}>
+            <CustomerAccount />
+          </RoleRoute>
+        }
+      />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default AppRouter;

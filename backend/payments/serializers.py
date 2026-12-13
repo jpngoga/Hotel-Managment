@@ -1,5 +1,6 @@
 
 from rest_framework import serializers
+
 from .models import Payment
 
 
@@ -22,6 +23,12 @@ class PaymentSerializer(serializers.ModelSerializer):
             'status',
             'transaction_reference',
             'payment_date',
+            'recorded_by',
+            'approved_by',
+            'approved_at',
+            'rejected_by',
+            'rejected_at',
+            'rejection_reason',
             'created_at',
             'updated_at'
         ]
@@ -29,6 +36,13 @@ class PaymentSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id',
             'booking_id',
+            'status',
+            'recorded_by',
+            'approved_by',
+            'approved_at',
+            'rejected_by',
+            'rejected_at',
+            'rejection_reason',
             'created_at',
             'updated_at'
         ]

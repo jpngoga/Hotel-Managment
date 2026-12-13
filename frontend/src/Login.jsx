@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import { BedDouble, Lock, User, Eye, EyeOff } from "lucide-react";
 import { apiRequest } from "./services/api";
+import { Link } from "react-router-dom";
 import "./Login.css";
 
 function Login({ onLogin }) {
@@ -83,18 +83,16 @@ function Login({ onLogin }) {
 
           {error && <div className="login-error">{error}</div>}
 
-          <button
-            type="submit"
-            className="login-submit"
-            disabled={loading}
-          >
+          <button type="submit" className="login-submit" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </button>
+          <div className="login-register">
+            <span>Don't have an account?</span>
+            <Link to="/register">Create an account</Link>
+          </div>
         </form>
 
-        <p className="login-footer">
-          © 2026 GrandStay Hotel Management System
-        </p>
+        <p className="login-footer">© 2026 GrandStay Hotel Management System</p>
       </div>
     </div>
   );

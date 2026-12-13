@@ -1,10 +1,4 @@
-
-function Bookings({
-  bookings,
-  bookingsError,
-  getCustomerName,
-  getRoomName,
-}) {
+function Bookings({ bookings, bookingsError, getCustomerName, getRoomName }) {
   return (
     <div className="page-content">
       <div className="page-heading">
@@ -14,9 +8,7 @@ function Bookings({
         </div>
       </div>
 
-      {bookingsError && (
-        <p className="error-message">{bookingsError}</p>
-      )}
+      {bookingsError && <p className="error-message">{bookingsError}</p>}
 
       {bookings.length === 0 ? (
         <p>No bookings found.</p>
@@ -32,6 +24,9 @@ function Bookings({
                 <th>Check Out</th>
                 <th>Guests</th>
                 <th>Total Price</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Payment Status</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -45,8 +40,22 @@ function Bookings({
                   <td>{booking.check_in}</td>
                   <td>{booking.check_out}</td>
                   <td>{booking.number_of_guests}</td>
+                  <td>RWF {Number(booking.total_price).toLocaleString()}</td>
                   <td>
-                    RWF {Number(booking.total_price).toLocaleString()}
+                    RWF {Number(booking.amount_paid || 0).toLocaleString()}
+                  </td>
+
+                  <td>
+                    RWF{" "}
+                    {Number(booking.outstanding_balance || 0).toLocaleString()}
+                  </td>
+
+                  <td>
+                    <span
+                      className={`payment-status ${booking.payment_status?.toLowerCase()}`}
+                    >
+                      {booking.payment_status?.replaceAll("_", " ") || "UNPAID"}
+                    </span>
                   </td>
                   <td>{booking.status}</td>
                 </tr>

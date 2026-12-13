@@ -1,0 +1,216 @@
+
+.register-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 45px 20px;
+  background:
+    radial-gradient(circle at top left, rgba(190, 151, 91, 0.16), transparent 35%),
+    linear-gradient(135deg, #211610, #35251c 55%, #1b120e);
+  box-sizing: border-box;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 510px;
+  padding: 42px 45px;
+  border: 1px solid rgba(218, 183, 126, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #38271e, #291c16);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+}
+
+.register-brand {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.register-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e5c58e;
+  border: 1px solid rgba(218, 183, 126, 0.5);
+  border-radius: 16px;
+  background: rgba(218, 183, 126, 0.1);
+}
+
+.register-brand h1 {
+  margin: 0;
+  color: #e8c995;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  letter-spacing: 1px;
+}
+
+.register-brand p {
+  margin: 7px 0 0;
+  color: #c3ad98;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+}
+
+.register-heading {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.register-heading h2 {
+  margin: 0 0 8px;
+  color: #f5eadc;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.register-heading p {
+  margin: 0;
+  color: #c4b2a2;
+  font-size: 13px;
+}
+
+.register-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.register-card form > label {
+  margin: 15px 0 8px;
+  color: #ead9c3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.register-card form > label span {
+  color: #bba48e;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.register-input {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid rgba(218, 183, 126, 0.28);
+  border-radius: 9px;
+  background: rgba(20, 13, 10, 0.4);
+  color: #c8a873;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-input:focus-within {
+  border-color: #d6b477;
+  box-shadow: 0 0 0 3px rgba(214, 180, 119, 0.1);
+}
+
+.register-input input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff4e6;
+  font-size: 13px;
+}
+
+.register-input input::placeholder {
+  color: #947e6c;
+}
+
+.register-password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #c8a873;
+  cursor: pointer;
+}
+
+.register-error {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid rgba(220, 105, 105, 0.4);
+  border-radius: 8px;
+  background: rgba(160, 45, 45, 0.14);
+  color: #ffaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.register-submit {
+  min-height: 49px;
+  margin-top: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #e4c58f, #bd965c);
+  color: #291b12;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.register-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(190, 151, 91, 0.25);
+}
+
+.register-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.register-login {
+  margin-top: 25px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #c4b2a2;
+  font-size: 13px;
+}
+
+.register-login a {
+  color: #e4c58f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-login a:hover {
+  text-decoration: underline;
+}
+
+.register-footer {
+  margin: 28px 0 0;
+  text-align: center;
+  color: #907d6c;
+  font-size: 11px;
+}
+
+@media (max-width: 520px) {
+  .register-page {
+    padding: 24px 14px;
+  }
+
+  .register-card {
+    padding: 32px 22px;
+  }
+
+  .register-heading h2 {
+    font-size: 22px;
+  }
+}

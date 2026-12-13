@@ -1,0 +1,506 @@
+
+/* GRANDSTAY — LUXURY HOTEL THEME */
+
+.home-page {
+  min-height: 100vh;
+  color: #34271b;
+  background: #f8f3e9;
+  font-family: "Inter", sans-serif;
+}
+
+/* Navigation */
+
+.public-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 8%;
+  background: linear-gradient(110deg, #21170f, #352619);
+  border-bottom: 1px solid rgba(218, 181, 113, 0.25);
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+
+.public-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #e7c581;
+  text-decoration: none;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.public-brand svg {
+  color: #e7c581;
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.public-nav-links a {
+  color: #e7dcc9;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.25s ease;
+}
+
+.public-nav-links a:hover {
+  color: #e7c581;
+}
+
+.public-nav-links .nav-register {
+  padding: 12px 24px;
+  color: #261a10;
+  background: linear-gradient(135deg, #f0d79e, #c69a51);
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.public-nav-links .nav-register:hover {
+  color: #21170f;
+  box-shadow: 0 5px 18px rgba(218, 181, 113, 0.25);
+}
+
+/* Hero */
+
+.home-hero {
+  min-height: 680px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(25, 17, 11, 0.88),
+      rgba(35, 24, 15, 0.60),
+      rgba(35, 24, 15, 0.25)
+    ),
+    url("../../assets/hero.png") center/cover no-repeat;
+}
+
+.hero-overlay {
+  display: flex;
+  align-items: center;
+  min-height: 680px;
+  padding: 70px 8%;
+}
+
+.hero-content {
+  max-width: 700px;
+  color: #fffaf0;
+}
+
+.hero-tag {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #e7c581;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.hero-content h1 {
+  margin: 0 0 25px;
+  color: #fff8e9;
+  font-family: Georgia, serif;
+  font-size: clamp(46px, 6vw, 76px);
+  line-height: 1.12;
+  font-weight: 500;
+}
+
+.hero-content p {
+  max-width: 550px;
+  margin-bottom: 35px;
+  color: #e8dcc9;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 27px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.primary-button {
+  color: #291d11;
+  background: linear-gradient(135deg, #f0d79e, #c69a51);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.primary-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(218, 181, 113, 0.3);
+}
+
+.secondary-button {
+  color: #f5dfb0;
+  border: 1px solid #d6b36e;
+  background: rgba(35, 24, 15, 0.35);
+}
+
+.secondary-button:hover {
+  color: #291d11;
+  background: #e7c581;
+}
+
+/* Introduction */
+
+
+
+.home-intro {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 110px 24px;
+  text-align: center;
+  background:
+    linear-gradient(
+     rgba(15, 12, 9, 0.38),
+     rgba(15, 12, 9, 0.48)
+    ),
+    url("../../assets/optimized/Bedroom2.jpg") center 55% / cover no-repeat;
+  color: #ffffff;
+}
+
+.home-intro .section-label {
+  color: #f2cd83;
+  font-weight: 800;
+}
+
+.home-intro h2 {
+  color: #ffffff !important;
+  font-size: 42px;
+  font-weight: 600;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+}
+
+.home-intro p {
+  max-width: 760px;
+  margin: 0 auto;
+  color: #ffffff !important;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 2;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+
+.home-intro .section-label {
+  color: #e7c581;
+}
+
+.home-intro h2 {
+  color: #fffaf2;
+  font-size: 42px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.home-intro p {
+  max-width: 760px;
+  margin: 0 auto;
+  color: #fffaf2;
+  font-size: 16px;
+  line-height: 2;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+
+.section-label {
+  color: #aa803d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.home-intro h2,
+.section-heading h2 {
+  margin: 20px 0;
+  color: #382719;
+  font-family: Georgia, serif;
+  font-size: 39px;
+  font-weight: 500;
+}
+
+.home-intro p {
+  color: #796a57;
+  font-size: 16px;
+  line-height: 2;
+}
+
+/* Amenities */
+
+.home-amenities {
+  padding: 90px 8%;
+  background: linear-gradient(135deg, #eee3d0, #f8f2e8);
+}
+
+.section-heading {
+  margin-bottom: 50px;
+  text-align: center;
+}
+
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+}
+
+.amenity-card {
+  padding: 42px 20px;
+  text-align: center;
+  background: linear-gradient(145deg, #fffaf1, #f3e9d9);
+  border: 1px solid #e2d1b5;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(75, 53, 29, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.amenity-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 30px rgba(75, 53, 29, 0.13);
+}
+
+.amenity-card svg {
+  color: #b58a45;
+}
+
+.amenity-card h3 {
+  margin-top: 20px;
+  color: #493521;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Call to action */
+
+.home-cta {
+  padding: 100px 24px;
+  text-align: center;
+  color: #fff5e4;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(153, 111, 53, 0.25),
+      transparent 65%
+    ),
+    linear-gradient(120deg, #21170f, #39291b);
+}
+
+.home-cta h2 {
+  margin-bottom: 20px;
+  color: #f0d79e;
+  font-family: Georgia, serif;
+  font-size: 39px;
+  font-weight: 500;
+}
+
+.home-cta p {
+  max-width: 650px;
+  margin: 0 auto 32px;
+  color: #ddcdb4;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+/* Footer */
+
+.public-footer {
+  padding: 28px;
+  text-align: center;
+  color: #b9a68b;
+  background: #17110c;
+  border-top: 1px solid rgba(218, 181, 113, 0.2);
+  font-size: 13px;
+}
+
+/* Responsive design */
+
+@media (max-width: 900px) {
+  .amenities-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .public-navbar {
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px 18px;
+  }
+
+  .public-nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .home-hero,
+  .hero-overlay {
+    min-height: 550px;
+  }
+
+  .hero-overlay {
+    padding: 45px 25px;
+  }
+
+  .hero-content h1 {
+    font-size: 43px;
+  }
+
+  .hero-content p {
+    font-size: 15px;
+  }
+
+  .home-intro h2,
+  .section-heading h2,
+  .home-cta h2 {
+    font-size: 30px;
+  }
+
+  .amenities-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-intro,
+  .home-amenities,
+  .home-cta {
+    padding-top: 65px;
+    padding-bottom: 65px;
+  }
+}
+
+/* Featured hotel experiences */
+.home-experiences {
+  padding: 95px 8%;
+  background: #fbf8f1;
+}
+
+.home-experiences .section-heading {
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.home-experiences .section-heading p {
+  color: #796a57;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.experiences-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.experience-card {
+  overflow: hidden;
+  border: 1px solid #e6d8c3;
+  border-radius: 12px;
+  background: #fffaf2;
+  box-shadow: 0 10px 30px rgba(75, 53, 29, 0.08);
+  text-decoration: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.experience-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 38px rgba(75, 53, 29, 0.16);
+}
+
+.experience-image {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+}
+
+.experience-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.experience-card:hover .experience-image img {
+  transform: scale(1.06);
+}
+
+.experience-label {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  padding: 8px 13px;
+  border-radius: 4px;
+  background: rgba(33, 23, 15, 0.88);
+  color: #e7c581;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.experience-content {
+  padding: 25px;
+}
+
+.experience-content h3 {
+  margin: 0 0 12px;
+  color: #382719;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.experience-content p {
+  min-height: 52px;
+  margin-bottom: 20px;
+  color: #796a57;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.experience-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #aa803d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .experiences-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-experiences {
+    padding: 65px 20px;
+  }
+
+  .experiences-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .experience-image {
+    height: 240px;
+  }
+}

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from .models import Booking
-
+from payments.models import Payment
+from django.db.models import Sum
 
 class BookingSerializer(serializers.ModelSerializer):
 
@@ -12,8 +13,13 @@ class BookingSerializer(serializers.ModelSerializer):
     room_number = serializers.CharField(
         source='room.room_number',
         read_only=True
-    )
 
+    )
+    amount_paid = serializers.SerializerMethodField()
+
+    outstanding_balance = serializers.SerializerMethodField()
+
+    payment_status = serializers.SerializerMethodField()
     class Meta:
         model = Booking
         fields = '__all__'
@@ -26,6 +32,30 @@ class BookingSerializer(serializers.ModelSerializer):
             'updated_at'
         )
 
+    def get_amount_paid(self, obj):
+        return obj.payments.filter(
+            status=Payment.PaymentStatus.COMPLETED
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or 0
+
+    def get_outstanding_balance(self, obj):
+        amount_paid = self.get_amount_paid(obj)
+        return max(obj.total_price - amount_paid, 0)
+
+    def get_payment_status(self, obj):
+        amount_paid = self.get_amount_paid(obj)
+
+        if amount_paid == 0:
+            return "UNPAID"
+
+        if amount_paid < obj.total_price:
+            return "PARTIALLY_PAID"
+
+        if amount_paid == obj.total_price:
+            return "PAID"
+
+        return "OVERPAID"
     def validate(self, data):
         check_in = data.get('check_in')
         check_out = data.get('check_out')

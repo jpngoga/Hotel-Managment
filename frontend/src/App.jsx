@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { apiRequest } from "./services/api";
 import Login from "./Login";
@@ -10,8 +9,6 @@ import Customers from "./pages/Customers";
 import Employees from "./pages/Employees";
 import Payments from "./pages/Payments";
 import Reports from "./pages/Reports";
-
-
 
 import {
   LayoutDashboard,
@@ -31,6 +28,7 @@ import {
 } from "lucide-react";
 
 import "./App.css";
+import "./dashboard-theme.css";
 import "./components/AddRoom.css";
 
 function App() {
@@ -38,71 +36,75 @@ function App() {
     const savedUser = sessionStorage.getItem("hotel_user");
     return savedUser ? JSON.parse(savedUser) : null;
   });
-  
-const [loggingOut, setLoggingOut] = useState(false);
-const [selectedPage, setSelectedPage] = useState(
-  () => sessionStorage.getItem("hotel_selected_page") || "Dashboard"
-);
-const [dashboardData, setDashboardData] = useState(null);
-const [bookings, setBookings] = useState([]);
 
-const [loading, setLoading] = useState(true);
-const [dashboardError, setDashboardError] = useState("");
-const [bookingsError, setBookingsError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [selectedPage, setSelectedPage] = useState(
+    () => sessionStorage.getItem("hotel_selected_page") || "Dashboard",
+  );
+  const [dashboardData, setDashboardData] = useState(null);
+  const [bookings, setBookings] = useState([]);
 
-// Add these new Rooms states below
-const [rooms, setRooms] = useState([]);
-const [roomsLoading, setRoomsLoading] = useState(false);
-const [roomsError, setRoomsError] = useState("");
-const [roomMessage, setRoomMessage] = useState("");
-const [showRoomForm, setShowRoomForm] = useState(false);
-const [editingRoom, setEditingRoom] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+  const [bookingsError, setBookingsError] = useState("");
 
-const [customers, setCustomers] = useState([]);
-const [customersLoading, setCustomersLoading] = useState(false);
-const [customersError, setCustomersError] = useState("");
-const [customerSearch, setCustomerSearch] = useState("");
+  // Add these new Rooms states below
+  const [rooms, setRooms] = useState([]);
+  const [roomsLoading, setRoomsLoading] = useState(false);
+  const [roomsError, setRoomsError] = useState("");
+  const [roomMessage, setRoomMessage] = useState("");
+  const [showRoomForm, setShowRoomForm] = useState(false);
+  const [editingRoom, setEditingRoom] = useState(null);
 
-const [payments, setPayments] = useState([]);
-const [paymentsLoading, setPaymentsLoading] = useState(false);
-const [paymentsError, setPaymentsError] = useState("");
-const [paymentSearch, setPaymentSearch] = useState("");
+  const [customers, setCustomers] = useState([]);
+  const [customersLoading, setCustomersLoading] = useState(false);
+  const [customersError, setCustomersError] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
 
-const [employees, setEmployees] = useState([]);
-const [employeesLoading, setEmployeesLoading] = useState(false);
-const [employeesError, setEmployeesError] = useState("");
-const [employeeSearch, setEmployeeSearch] = useState("");
+  const [payments, setPayments] = useState([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsError, setPaymentsError] = useState("");
+  const [paymentSearch, setPaymentSearch] = useState("");
 
-const [reportLoading, setReportLoading] = useState(false);
+  const [paymentToDelete, setPaymentToDelete] = useState(null);
+  const [deletingPayment, setDeletingPayment] = useState(false);
+  const [paymentDeleteError, setPaymentDeleteError] = useState("");
 
-const emptyRoomForm = {
-  room_number: "",
-  room_type: "SINGLE",
-  description: "",
-  price_per_night: "",
-  capacity: "1",
-  amenities: "",
-  status: "AVAILABLE",
-};
+  const [employees, setEmployees] = useState([]);
+  const [employeesLoading, setEmployeesLoading] = useState(false);
+  const [employeesError, setEmployeesError] = useState("");
+  const [employeeSearch, setEmployeeSearch] = useState("");
 
-const [roomForm, setRoomForm] = useState(emptyRoomForm);
-const [savingRoom, setSavingRoom] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
 
-const emptyEmployeeForm = {
-  full_name: "",
-  email: "",
-  phone: "",
-  position: "",
-  salary: "",
-  hire_date: "",
-  employment_status: "ACTIVE",
-  address: "",
-};
+  const emptyRoomForm = {
+    room_number: "",
+    room_type: "SINGLE",
+    description: "",
+    price_per_night: "",
+    capacity: "1",
+    amenities: "",
+    status: "AVAILABLE",
+  };
 
-const [employeeForm, setEmployeeForm] = useState(emptyEmployeeForm);
-const [showEmployeeForm, setShowEmployeeForm] = useState(false);
-const [savingEmployee, setSavingEmployee] = useState(false);
-const [employeeMessage, setEmployeeMessage] = useState("");
+  const [roomForm, setRoomForm] = useState(emptyRoomForm);
+  const [savingRoom, setSavingRoom] = useState(false);
+
+  const emptyEmployeeForm = {
+    full_name: "",
+    email: "",
+    phone: "",
+    position: "",
+    salary: "",
+    hire_date: "",
+    employment_status: "ACTIVE",
+    address: "",
+  };
+
+  const [employeeForm, setEmployeeForm] = useState(emptyEmployeeForm);
+  const [showEmployeeForm, setShowEmployeeForm] = useState(false);
+  const [savingEmployee, setSavingEmployee] = useState(false);
+  const [employeeMessage, setEmployeeMessage] = useState("");
 
   // Fetch dashboard statistics and bookings
   useEffect(() => {
@@ -155,7 +157,6 @@ const [employeeMessage, setEmployeeMessage] = useState("");
     setRoomsLoading(true);
     setRoomsError("");
 
-
     try {
       const data = await apiRequest("/rooms/");
 
@@ -172,146 +173,152 @@ const [employeeMessage, setEmployeeMessage] = useState("");
   };
 
   const fetchCustomers = async () => {
-  setCustomersLoading(true);
-  setCustomersError("");
+    setCustomersLoading(true);
+    setCustomersError("");
 
-  try {
-    const data = await apiRequest("/customers/");
+    try {
+      const data = await apiRequest("/customers/");
 
-    const customerList = Array.isArray(data)
-      ? data
-      : data.results || data.customers || [];
+      const customerList = Array.isArray(data)
+        ? data
+        : data.results || data.customers || [];
 
-    setCustomers(customerList);
-  } catch (error) {
-    setCustomersError(error.message);
-  } finally {
-    setCustomersLoading(false);
-  }
-};
+      setCustomers(customerList);
+    } catch (error) {
+      setCustomersError(error.message);
+    } finally {
+      setCustomersLoading(false);
+    }
+  };
 
-const fetchPayments = async () => {
-  setPaymentsLoading(true);
-  setPaymentsError("");
+  const fetchPayments = async () => {
+    setPaymentsLoading(true);
+    setPaymentsError("");
 
-  try {
-    const data = await apiRequest("/payments/");
+    try {
+      const data = await apiRequest("/payments/");
 
-    const paymentList = Array.isArray(data)
-      ? data
-      : data.results || data.payments || [];
+      const paymentList = Array.isArray(data)
+        ? data
+        : data.results || data.payments || [];
 
-    setPayments(paymentList);
-  } catch (error) {
-    setPaymentsError(error.message);
-  } finally {
-    setPaymentsLoading(false);
-  }
-};
+      setPayments(paymentList);
+    } catch (error) {
+      setPaymentsError(error.message);
+    } finally {
+      setPaymentsLoading(false);
+    }
+  };
 
-const fetchEmployees = async () => {
-  setEmployeesLoading(true);
-  setEmployeesError("");
+  const fetchEmployees = async () => {
+    setEmployeesLoading(true);
+    setEmployeesError("");
 
-  try {
-    const data = await apiRequest("/employees/");
+    try {
+      const data = await apiRequest("/employees/");
 
-    const employeeList = Array.isArray(data)
-      ? data
-      : data.results || data.employees || [];
+      const employeeList = Array.isArray(data)
+        ? data
+        : data.results || data.employees || [];
 
-    setEmployees(employeeList);
-  } catch (error) {
-    setEmployeesError(error.message);
-  } finally {
-    setEmployeesLoading(false);
-  }
-};
+      setEmployees(employeeList);
+    } catch (error) {
+      setEmployeesError(error.message);
+    } finally {
+      setEmployeesLoading(false);
+    }
+  };
 
-const fetchReportData = async () => {
-  setReportLoading(true);
-  setDashboardError("");
+  const fetchReportData = async () => {
+    setReportLoading(true);
+    setDashboardError("");
 
-  try {
-    const data = await apiRequest("/reports/dashboard/");
-    setDashboardData(data);
-  } catch (error) {
-    setDashboardError(error.message);
-  } finally {
-    setReportLoading(false);
-  }
-};
+    try {
+      const data = await apiRequest("/reports/dashboard/");
+      setDashboardData(data);
+    } catch (error) {
+      setDashboardError(error.message);
+    } finally {
+      setReportLoading(false);
+    }
+  };
 
-const openAddEmployeeForm = () => {
-  setEmployeeForm(emptyEmployeeForm);
-  setEmployeeMessage("");
-  setEmployeesError("");
-  setShowEmployeeForm(true);
-};
-
-const handleEmployeeFormChange = (e) => {
-  const { name, value } = e.target;
-
-  setEmployeeForm((previous) => ({
-    ...previous,
-    [name]: value,
-  }));
-};
-
-const handleEmployeeSubmit = async (e) => {
-  e.preventDefault();
-
-  setSavingEmployee(true);
-  setEmployeesError("");
-  setEmployeeMessage("");
-
-  try {
-    await apiRequest("/employees/", {
-      method: "POST",
-      body: JSON.stringify({
-        ...employeeForm,
-        salary: Number(employeeForm.salary),
-      }),
-    });
-
-    setEmployeeMessage("Employee added successfully!");
+  const openAddEmployeeForm = () => {
     setEmployeeForm(emptyEmployeeForm);
-    setShowEmployeeForm(false);
+    setEmployeeMessage("");
+    setEmployeesError("");
+    setShowEmployeeForm(true);
+  };
 
-    await fetchEmployees();
-  } catch (error) {
-    setEmployeesError(error.message);
-  } finally {
-    setSavingEmployee(false);
-  }
-};
+  const handleEmployeeFormChange = (e) => {
+    const { name, value } = e.target;
 
-useEffect(() => {
-  if (user && selectedPage === "Reports") {
-    fetchReportData();
-  }
-}, [user, selectedPage]);
+    setEmployeeForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
 
-useEffect(() => {
-  if (user && selectedPage === "Employees") {
-    fetchEmployees();
-  }
-}, [user, selectedPage]);
+  const handleEmployeeSubmit = async (e) => {
+    e.preventDefault();
 
-useEffect(() => {
-  if (user && selectedPage === "Payments") {
+    setSavingEmployee(true);
+    setEmployeesError("");
+    setEmployeeMessage("");
+
+    try {
+      await apiRequest("/employees/", {
+        method: "POST",
+        body: JSON.stringify({
+          ...employeeForm,
+          salary: Number(employeeForm.salary),
+        }),
+      });
+
+      setEmployeeMessage("Employee added successfully!");
+      setEmployeeForm(emptyEmployeeForm);
+      setShowEmployeeForm(false);
+
+      await fetchEmployees();
+    } catch (error) {
+      setEmployeesError(error.message);
+    } finally {
+      setSavingEmployee(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user && selectedPage === "Reports") {
+      fetchReportData();
+    }
+  }, [user, selectedPage]);
+
+  useEffect(() => {
+    if (user && selectedPage === "Employees") {
+      fetchEmployees();
+    }
+  }, [user, selectedPage]);
+
+  useEffect(() => {
+    if (!user || selectedPage !== "Payments") {
+      return;
+    }
+
     fetchPayments();
-  }
-}, [user, selectedPage]);
 
-useEffect(() => {
-  if (user && selectedPage === "Customers") {
-    fetchCustomers();
-  }
-}, [user, selectedPage]);
+    const refreshInterval = setInterval(() => {
+      fetchPayments();
+    }, 30000);
 
+    return () => clearInterval(refreshInterval);
+  }, [user, selectedPage]);
 
-  
+  useEffect(() => {
+    if (user && selectedPage === "Customers") {
+      fetchCustomers();
+    }
+  }, [user, selectedPage]);
+
   // Automatically load rooms when Rooms page opens
   useEffect(() => {
     if (user && selectedPage === "Rooms") {
@@ -319,114 +326,139 @@ useEffect(() => {
     }
   }, [user, selectedPage]);
 
- useEffect(() => {
-  sessionStorage.setItem("hotel_selected_page", selectedPage);
-}, [selectedPage]);
+  useEffect(() => {
+    sessionStorage.setItem("hotel_selected_page", selectedPage);
+  }, [selectedPage]);
 
-
-
-// Open form to add a room
-const openAddRoomForm = () => {
-  setEditingRoom(null);
-  setRoomForm(emptyRoomForm);
-  setRoomMessage("");
-  setShowRoomForm(true);
-};
-
-// Open form to edit a room
-const openEditRoomForm = (room) => {
-  setEditingRoom(room);
-
-  setRoomForm({
-    room_number: room.room_number || "",
-    room_type: room.room_type || "SINGLE",
-    description: room.description || "",
-    price_per_night: room.price_per_night || "",
-    capacity: String(room.capacity || 1),
-    amenities: room.amenities || "",
-    status: room.status || "AVAILABLE",
-  });
-
-  setRoomMessage("");
-  setShowRoomForm(true);
-};
-
-// Handle changes in the room form
-const handleRoomFormChange = (event) => {
-  const { name, value } = event.target;
-
-  setRoomForm((previous) => ({
-    ...previous,
-    [name]: value,
-  }));
-};
-
-// Add or update a room
-const handleRoomSubmit = async (event) => {
-  event.preventDefault();
-
-  setSavingRoom(true);
-  setRoomMessage("");
-  setRoomsError("");
-
-  const roomData = {
-    ...roomForm,
-    price_per_night: Number(roomForm.price_per_night),
-    capacity: Number(roomForm.capacity),
-  };
-
-  try {
-    if (editingRoom) {
-      await apiRequest(`/rooms/${editingRoom.id}/`, {
-        method: "PATCH",
-        body: JSON.stringify(roomData),
-      });
-
-      setRoomMessage("Room updated successfully.");
-    } else {
-      await apiRequest("/rooms/", {
-        method: "POST",
-        body: JSON.stringify(roomData),
-      });
-
-      setRoomMessage("Room added successfully.");
-    }
-
-    setShowRoomForm(false);
+  // Open form to add a room
+  const openAddRoomForm = () => {
     setEditingRoom(null);
     setRoomForm(emptyRoomForm);
+    setRoomMessage("");
+    setShowRoomForm(true);
+  };
 
-    await fetchRooms();
-  } catch (error) {
-    setRoomMessage(error.message);
-  } finally {
-    setSavingRoom(false);
-  }
-};
+  // Open form to edit a room
+  const openEditRoomForm = (room) => {
+    setEditingRoom(room);
 
-// Delete a room
-const handleDeleteRoom = async (room) => {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete room ${room.room_number}?`
-  );
-
-  if (!confirmed) return;
-
-  setRoomMessage("");
-
-  try {
-    await apiRequest(`/rooms/${room.id}/`, {
-      method: "DELETE",
+    setRoomForm({
+      room_number: room.room_number || "",
+      room_type: room.room_type || "SINGLE",
+      description: room.description || "",
+      price_per_night: room.price_per_night || "",
+      capacity: String(room.capacity || 1),
+      amenities: room.amenities || "",
+      status: room.status || "AVAILABLE",
     });
 
-    setRoomMessage("Room deleted successfully.");
+    setRoomMessage("");
+    setShowRoomForm(true);
+  };
 
-    await fetchRooms();
-  } catch (error) {
-    setRoomMessage(error.message);
-  }
-};
+  // Handle changes in the room form
+  const handleRoomFormChange = (event) => {
+    const { name, value } = event.target;
 
+    setRoomForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  // Add or update a room
+  const handleRoomSubmit = async (event) => {
+    event.preventDefault();
+
+    setSavingRoom(true);
+    setRoomMessage("");
+    setRoomsError("");
+
+    const roomData = {
+      ...roomForm,
+      price_per_night: Number(roomForm.price_per_night),
+      capacity: Number(roomForm.capacity),
+    };
+
+    try {
+      if (editingRoom) {
+        await apiRequest(`/rooms/${editingRoom.id}/`, {
+          method: "PATCH",
+          body: JSON.stringify(roomData),
+        });
+
+        setRoomMessage("Room updated successfully.");
+      } else {
+        await apiRequest("/rooms/", {
+          method: "POST",
+          body: JSON.stringify(roomData),
+        });
+
+        setRoomMessage("Room added successfully.");
+      }
+
+      setShowRoomForm(false);
+      setEditingRoom(null);
+      setRoomForm(emptyRoomForm);
+
+      await fetchRooms();
+    } catch (error) {
+      setRoomMessage(error.message);
+    } finally {
+      setSavingRoom(false);
+    }
+  };
+
+  // Delete a room
+  const handleDeleteRoom = async (room) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete room ${room.room_number}?`,
+    );
+
+    if (!confirmed) return;
+
+    setRoomMessage("");
+
+    try {
+      await apiRequest(`/rooms/${room.id}/`, {
+        method: "DELETE",
+      });
+
+      setRoomMessage("Room deleted successfully.");
+
+      await fetchRooms();
+    } catch (error) {
+      setRoomMessage(error.message);
+    }
+  };
+
+  // Delete a payment (ADMIN only)
+  // Open the payment deletion confirmation modal (ADMIN only)
+  const handleDeletePayment = (paymentId) => {
+    setPaymentDeleteError("");
+    setPaymentToDelete(paymentId);
+  };
+
+  // Confirm and delete the selected payment
+  const confirmDeletePayment = async () => {
+    if (!paymentToDelete) return;
+
+    setDeletingPayment(true);
+    setPaymentDeleteError("");
+
+    try {
+      await apiRequest(`/payments/${paymentToDelete}/`, {
+        method: "DELETE",
+      });
+
+      await fetchPayments();
+      setPaymentToDelete(null);
+    } catch (error) {
+      setPaymentDeleteError(error.message);
+    } finally {
+      setDeletingPayment(false);
+    }
+  };
 
   // Handle user logout
   const handleLogout = async () => {
@@ -453,7 +485,7 @@ const handleDeleteRoom = async (room) => {
   if (!user) {
     return <Login onLogin={setUser} />;
   }
-  
+
   // Format currency
   const formatCurrency = (amount) => {
     return Number(amount || 0).toLocaleString("en-US", {
@@ -630,6 +662,17 @@ const handleDeleteRoom = async (room) => {
         paymentsError={paymentsError}
         paymentSearch={paymentSearch}
         setPaymentSearch={setPaymentSearch}
+        onRefresh={fetchPayments}
+        userRole={user?.role}
+        onDeletePayment={handleDeletePayment}
+        onConfirmDeletePayment={confirmDeletePayment}
+        paymentToDelete={paymentToDelete}
+        deletingPayment={deletingPayment}
+        paymentDeleteError={paymentDeleteError}
+        onCancelDeletePayment={() => {
+          setPaymentToDelete(null);
+          setPaymentDeleteError("");
+        }}
       />
     ),
 
@@ -658,7 +701,6 @@ const handleDeleteRoom = async (room) => {
       )}
     </DashboardLayout>
   );
-
 }
 
 export default App;

@@ -1,0 +1,951 @@
+
+
+/* =========================================
+   GRANDSTAY LUXURY STAFF DASHBOARD THEME
+   ========================================= */
+
+.dashboard {
+  background: #f4ede3;
+  color: #38291f;
+}
+
+/* Sidebar */
+.dashboard .sidebar {
+  background: #291b14;
+  color: #f7ead8;
+  border-right: 1px solid #60452f;
+}
+
+.dashboard .brand-icon {
+  background: #c5a16b;
+  color: #291b14;
+}
+
+.dashboard .brand h2 {
+  color: #f1d5a5;
+}
+
+.dashboard .brand span,
+.dashboard .menu-heading {
+  color: #bba68d;
+}
+
+.dashboard .nav-link {
+  color: #e6d8c7;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dashboard .nav-link:hover,
+.dashboard .nav-link.active {
+  background: rgba(197, 161, 107, 0.16);
+  color: #f1d5a5;
+  border-left: 3px solid #c5a16b;
+}
+
+.dashboard .sidebar-bottom {
+  border-top: 1px solid #594334;
+}
+
+/* Main content and header */
+.dashboard .main-content {
+  background: #f4ede3;
+}
+
+.dashboard .topbar {
+  border-bottom: 1px solid #dfd0bd;
+}
+
+.dashboard .topbar h1 {
+  color: #38291f;
+}
+
+.dashboard .topbar p {
+  color: #806c59;
+}
+
+.dashboard .icon-button {
+  background: #fffaf2;
+  color: #70543b;
+  border: 1px solid #e5d7c5;
+}
+
+.dashboard .icon-button:hover {
+  background: #eee0cc;
+}
+
+.dashboard .profile {
+  color: #38291f;
+}
+
+.dashboard .profile span {
+  color: #806c59;
+}
+
+.dashboard .avatar {
+  background: #c5a16b;
+  color: #291b14;
+}
+
+/* Welcome section and buttons */
+.dashboard .welcome-section {
+  color: #38291f;
+}
+
+.dashboard .date-button {
+  background: #fffaf2;
+  color: #70543b;
+  border: 1px solid #dfd0bd;
+}
+
+.dashboard .date-button:hover {
+  background: #eee0cc;
+}
+
+/* Cards and panels */
+.dashboard .stat-card,
+.dashboard .panel,
+.dashboard .report-grid .stat-card,
+.dashboard .employee-form,
+.dashboard .room-form {
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(62, 42, 25, 0.07);
+}
+
+.dashboard .stat-card h3,
+.dashboard .panel h3,
+.dashboard .employee-form h3,
+.dashboard .room-form h3 {
+  color: #493426;
+}
+
+.dashboard .stat-card p,
+.dashboard .panel p {
+  color: #806c59;
+}
+
+/* Stat icon backgrounds */
+.dashboard .stat-card .blue,
+.dashboard .stat-card .purple,
+.dashboard .stat-card .green,
+.dashboard .stat-card .orange {
+  background: #efe2ce;
+  color: #8b653c;
+}
+
+/* Panel headings and actions */
+.dashboard .panel-header {
+  border-bottom: 1px solid #eadfce;
+}
+
+.dashboard .view-button,
+.dashboard .page-heading button {
+  background: #755239;
+  color: #fffaf2;
+}
+
+.dashboard .view-button:hover,
+.dashboard .page-heading button:hover {
+  background: #4b3324;
+}
+
+/* Tables */
+.dashboard table {
+  background: #fffaf2;
+  color: #493426;
+}
+
+.dashboard th {
+  background: #eee2d1;
+  color: #62472f;
+}
+
+.dashboard td {
+  color: #594735;
+  border-bottom: 1px solid #eadfce;
+}
+
+.dashboard tr:hover td {
+  background: #f8f0e5;
+}
+
+/* Forms */
+.dashboard .room-form label,
+.dashboard .employee-form label {
+  color: #624b38;
+}
+
+.dashboard .room-form input,
+.dashboard .room-form select,
+.dashboard .room-form textarea,
+.dashboard .employee-form input,
+.dashboard .employee-form select,
+.dashboard .employee-form textarea,
+.dashboard .customer-search {
+  background: #fffdf8;
+  color: #38291f;
+  border: 1px solid #d9c8b2;
+}
+
+.dashboard .room-form input:focus,
+.dashboard .room-form select:focus,
+.dashboard .room-form textarea:focus,
+.dashboard .employee-form input:focus,
+.dashboard .employee-form select:focus,
+.dashboard .employee-form textarea:focus {
+  border-color: #b28b57;
+  box-shadow: 0 0 0 3px rgba(178, 139, 87, 0.16);
+  outline: none;
+}
+
+.dashboard .room-form button[type="submit"],
+.dashboard .employee-form button[type="submit"] {
+  background: #755239;
+  color: #fffaf2;
+}
+
+.dashboard .room-form button[type="submit"]:hover,
+.dashboard .employee-form button[type="submit"]:hover {
+  background: #4b3324;
+}
+
+.dashboard .room-form button[type="button"],
+.dashboard .employee-form button[type="button"] {
+  background: #eadfce;
+  color: #594735;
+}
+
+/* Room table container */
+.dashboard .table-container {
+  background: #fffaf2;
+  border-color: #e5d7c5;
+}
+
+/* Status labels */
+.dashboard .confirmed,
+.dashboard .employee-status.active {
+  background: #e2eddf;
+  color: #3d6942;
+}
+
+.dashboard .pending {
+  background: #f5e9cf;
+  color: #89652d;
+}
+
+.dashboard .payment-status,
+.dashboard .employee-status {
+  border-radius: 20px;
+}
+
+/* Progress indicators */
+.dashboard .progress {
+  background: #e9ddcc;
+}
+
+.dashboard .available-fill {
+  background: #8b9b72;
+}
+
+.dashboard .maintenance-fill {
+  background: #c59a62;
+}
+
+.dashboard .availability-note {
+  color: #806c59;
+}
+
+/* Report content */
+.dashboard .report-grid {
+  color: #493426;
+}
+
+/* Feedback messages */
+.dashboard .success-message {
+  background: #e5efdf;
+  color: #3d6942;
+  border: 1px solid #cbdcc2;
+}
+
+.dashboard .error-message {
+  background: #f7e5df;
+  color: #963f32;
+  border: 1px solid #e9c8bd;
+}
+
+/* Footer */
+.dashboard .footer {
+  color: #806c59;
+  border-top: 1px solid #dfd0bd;
+}
+
+/* Responsive layout remains controlled by existing media queries */
+@media (max-width: 700px) {
+  .dashboard .main-content {
+    background: #f4ede3;
+  }
+}
+
+/* Dashboard stat card refinement */
+
+.dashboard .stats-grid .stat-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.dashboard .stats-grid .stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(62, 42, 25, 0.12);
+}
+
+.dashboard .stats-grid .stat-card h2 {
+  color: #38291f;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.dashboard .stats-grid .stat-card p {
+  color: #70543b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard .stats-grid .stat-card span {
+  color: #927c64;
+  font-size: 12px;
+}
+
+.dashboard .stats-grid .stat-icon {
+  background: #ead9bd;
+  color: #755239;
+  border: 1px solid #dfc59c;
+}
+
+ /* GrandStay luxury bookings table */
+
+.dashboard .table-wrapper {
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.dashboard .table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dashboard .table-wrapper th {
+  background: #f1e6d6;
+  color: #806448;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 14px 12px;
+  border-bottom: 1px solid #dfd0bd;
+}
+
+.dashboard .table-wrapper td {
+  color: #594735;
+  font-size: 12px;
+  padding: 17px 12px;
+  border-bottom: 1px solid #eee3d4;
+}
+
+.dashboard .table-wrapper tbody tr {
+  transition: background 0.2s ease;
+}
+
+.dashboard .table-wrapper tbody tr:hover td {
+  background: #f7efe3;
+}
+
+.dashboard .table-wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Booking status badges */
+
+.dashboard .status {
+  font-weight: 600;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+}
+
+.dashboard .status.confirmed {
+  background: #e5eddf;
+  color: #496b42;
+  border-color: #d0dfc7;
+}
+
+.dashboard .status.pending {
+  background: #f5e8ce;
+  color: #89652d;
+  border-color: #e9d6b2;
+}
+
+/* GrandStay luxury room availability */
+
+.dashboard .availability-item {
+  margin-bottom: 28px;
+}
+
+.dashboard .availability-label {
+  color: #70543b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dashboard .availability-label strong {
+  color: #38291f;
+  font-size: 15px;
+}
+
+.dashboard .progress {
+  height: 9px;
+  background: #e8dccb;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.dashboard .available-fill {
+  background: linear-gradient(90deg, #82936a, #a5b58c);
+}
+
+.dashboard .maintenance-fill {
+  background: linear-gradient(90deg, #bd8b4d, #d9b477);
+}
+
+.dashboard .availability-note {
+  background: #e9efe2;
+  color: #536844;
+  border: 1px solid #d5e0c9;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* GrandStay luxury Room Management table */
+
+.dashboard .table-container {
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 5px 18px rgba(62, 42, 25, 0.07);
+  overflow-x: auto;
+}
+
+.dashboard .table-container table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dashboard .table-container th {
+  background: #f1e6d6;
+  color: #806448;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  padding: 15px 12px;
+  border-bottom: 1px solid #dfd0bd;
+}
+
+.dashboard .table-container td {
+  color: #594735;
+  padding: 15px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #eee3d4;
+}
+
+.dashboard .table-container tbody tr:hover td {
+  background: #f7efe3;
+}
+
+.dashboard .table-container tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Room action buttons */
+
+.dashboard .table-container td button {
+  padding: 8px 13px;
+  margin: 3px;
+  border-radius: 7px;
+  border: 1px solid #dfc59c;
+  background: #ead9bd;
+  color: #5c4029;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dashboard .table-container td button:hover {
+  background: #d9c09a;
+}
+
+/* GrandStay luxury Add/Edit Room form */
+
+.dashboard .room-form {
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 6px 20px rgba(62, 42, 25, 0.08);
+  gap: 18px 22px;
+}
+
+.dashboard .room-form h3 {
+  color: #38291f;
+  font-size: 22px;
+  font-weight: 700;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eadcc9;
+}
+
+.dashboard .room-form label {
+  color: #70543b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard .room-form input,
+.dashboard .room-form select,
+.dashboard .room-form textarea {
+  background: #fffdf8;
+  color: #38291f;
+  border: 1px solid #dfd0bd;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard .room-form input:focus,
+.dashboard .room-form select:focus,
+.dashboard .room-form textarea:focus {
+  border-color: #b08a56;
+  box-shadow: 0 0 0 3px rgba(176, 138, 86, 0.15);
+}
+
+.dashboard .room-form button {
+  border-radius: 9px;
+  padding: 12px 20px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard .room-form button[type="submit"] {
+  background: #755239;
+  color: #fffaf2;
+}
+
+.dashboard .room-form button[type="submit"]:hover {
+  background: #4b3324;
+  transform: translateY(-1px);
+}
+
+.dashboard .room-form button[type="button"] {
+  background: #ead9bd;
+  color: #5c4029;
+  border: 1px solid #dfc59c;
+}
+
+.dashboard .room-form button[type="button"]:hover {
+  background: #d9c09a;
+}
+
+.dashboard .room-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+/* GrandStay luxury Bookings page */
+
+.dashboard .page-content > .table-container {
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 5px 18px rgba(62, 42, 25, 0.07);
+}
+
+.dashboard .page-content > .table-container table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dashboard .page-content > .table-container th {
+  background: #f1e6d6;
+  color: #806448;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 15px 12px;
+  border-bottom: 1px solid #dfd0bd;
+  white-space: nowrap;
+}
+
+.dashboard .page-content > .table-container td {
+  color: #594735;
+  font-size: 13px;
+  padding: 16px 12px;
+  border-bottom: 1px solid #eee3d4;
+  white-space: nowrap;
+}
+
+.dashboard .page-content > .table-container tbody tr {
+  transition: background 0.2s ease;
+}
+
+.dashboard .page-content > .table-container tbody tr:hover td {
+  background: #f7efe3;
+}
+
+.dashboard .page-content > .table-container tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Booking status */
+
+.dashboard .page-content > .table-container td:last-child {
+  color: #755239;
+  font-weight: 600;
+}
+
+/* Empty bookings message */
+
+.dashboard .page-content > p:not(.error-message) {
+  color: #806448;
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 12px;
+  padding: 22px;
+}
+/* GrandStay compact sidebar */
+
+.dashboard .sidebar {
+  min-height: 100vh;
+  height: auto;
+  align-self: stretch;
+  overflow: visible;
+}
+
+.dashboard .brand {
+  margin-bottom: 25px;
+  gap: 10px;
+}
+
+.dashboard .brand h2 {
+  font-size: 19px;
+}
+
+.dashboard .menu-heading {
+  margin-bottom: 10px;
+  padding-left: 10px;
+}
+
+.dashboard .sidebar nav {
+  gap: 5px;
+}
+
+.dashboard .nav-link {
+  padding: 10px 11px;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.dashboard .sidebar-bottom {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+/* Compact navigation on shorter screens */
+
+@media (max-height: 800px) {
+  .dashboard .sidebar {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .dashboard .brand {
+    margin-bottom: 16px;
+  }
+
+  .dashboard .nav-link {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .dashboard .sidebar nav {
+    gap: 3px;
+  }
+}
+
+
+/* GrandStay fixed sidebar and independent content scrolling */
+
+@media (min-width: 701px) {
+  .dashboard {
+    min-height: 100vh;
+  }
+
+  .dashboard .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 100;
+  }
+
+  .dashboard .main-content {
+    margin-left: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-width: 0;
+  }
+}
+
+/* GrandStay Customer Management refinements */
+
+.dashboard .customer-search {
+  max-width: 480px;
+  padding: 14px 17px;
+  margin: 20px 0 24px;
+  border-radius: 10px;
+  background: #fffaf2;
+  color: #38291f;
+  border: 1px solid #d9c8b2;
+  box-shadow: 0 2px 7px rgba(62, 42, 25, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard .customer-search::placeholder {
+  color: #a18b75;
+}
+
+.dashboard .customer-search:focus {
+  border-color: #b28b57;
+  box-shadow: 0 0 0 3px rgba(178, 139, 87, 0.16);
+  outline: none;
+}
+
+.dashboard .page-content > .table-container {
+  margin-top: 5px;
+}
+
+.dashboard .table-container tbody tr:nth-child(even) td {
+  background: #fcf7ef;
+}
+
+.dashboard .table-container tbody tr:nth-child(even):hover td {
+  background: #f7efe3;
+}
+
+.dashboard .table-container td {
+  line-height: 1.6;
+}
+
+/* GrandStay Payments toolbar */
+
+.dashboard .payment-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0 24px;
+}
+
+.dashboard .payment-toolbar .customer-search {
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+  margin: 0;
+}
+
+.dashboard .payment-filter {
+  min-width: 175px;
+  padding: 14px 16px;
+  border: 1px solid #d9c8b2;
+  border-radius: 10px;
+  background: #fffaf2;
+  color: #594735;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dashboard .payment-filter:focus {
+  outline: none;
+  border-color: #b28b57;
+  box-shadow: 0 0 0 3px rgba(178, 139, 87, 0.16);
+}
+
+.dashboard .payment-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 20px;
+  border: 1px solid #755239;
+  border-radius: 10px;
+  background: #755239;
+  color: #fffaf2;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard .payment-refresh:hover:not(:disabled) {
+  background: #5d402d;
+  transform: translateY(-1px);
+}
+
+.dashboard .payment-refresh:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Payment deletion confirmation modal */
+.payment-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 20, 17, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.payment-delete-modal {
+  width: 100%;
+  max-width: 440px;
+  padding: 34px;
+  border: 1px solid rgba(178, 139, 87, 0.25);
+  border-radius: 18px;
+  background: #fffaf2;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  text-align: center;
+  animation: paymentModalAppear 0.2s ease-out;
+}
+
+@keyframes paymentModalAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.payment-modal-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fce9e5;
+  color: #b94032;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.payment-delete-modal h2 {
+  margin: 0 0 12px;
+  color: #382b22;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.payment-delete-modal p {
+  color: #75675b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.payment-delete-modal .payment-modal-warning {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f5eee4;
+  color: #755239;
+  font-size: 13px;
+}
+
+.payment-modal-error {
+  color: #b94032 !important;
+  font-weight: 600;
+}
+
+.payment-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.payment-modal-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.payment-modal-cancel {
+  border: 1px solid #d8c8b6;
+  background: #fff;
+  color: #594535;
+}
+
+.payment-modal-cancel:hover:not(:disabled) {
+  background: #f3eadf;
+}
+
+.payment-modal-confirm {
+  border: 1px solid #b94032;
+  background: #b94032;
+  color: #fff;
+}
+
+.payment-modal-confirm:hover:not(:disabled) {
+  background: #963326;
+  transform: translateY(-1px);
+}
+
+.payment-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .payment-delete-modal {
+    padding: 26px 20px;
+  }
+
+  .payment-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .payment-modal-actions button {
+    width: 100%;
+  }
+}
