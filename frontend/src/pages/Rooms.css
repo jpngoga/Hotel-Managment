@@ -1,0 +1,91 @@
+/* Room Operational Status Badges */
+
+.room-status-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.room-status-badge.vacant {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.room-status-badge.occupied {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.room-status-badge.reserved {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.room-status-badge.dirty {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.room-status-badge.cleaning {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.room-status-badge.out_of_order,
+.room-status-badge.maintenance {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.room-status-badge.available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+
+/* Room Status Filter */
+
+.room-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.room-filter label {
+  color: #172554;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.room-filter select {
+  min-width: 190px;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.room-filter select:focus {
+  border-color: #806044;
+  box-shadow: 0 0 0 3px rgba(128, 96, 68, 0.12);
+}
+
+@media (max-width: 600px) {
+  .room-filter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .room-filter select {
+    width: 100%;
+  }
+}

@@ -1,6 +1,11 @@
-
+import { useState } from "react";
+import { apiRequest } from "../services/api";
+import "./Rooms.css";
 function Rooms({
   rooms,
+  categories,
+  categoriesLoading,
+  categoriesError,
   roomsLoading,
   roomsError,
   roomMessage,
@@ -18,6 +23,12 @@ function Rooms({
   handleDeleteRoom,
   emptyRoomForm,
 }) {
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const filteredRooms =
+    statusFilter === "ALL"
+      ? rooms
+      : rooms.filter((room) => room.status === statusFilter);
   return (
     <div className="page-content">
       <div className="page-heading">
@@ -26,63 +37,90 @@ function Rooms({
           <p>Manage your hotel's rooms and availability.</p>
         </div>
 
-        <button onClick={openAddRoomForm}>
-          + Add Room
-        </button>
+        <button onClick={openAddRoomForm}>+ Add Room</button>
       </div>
 
       {roomsLoading && <p>Loading rooms...</p>}
 
-      {roomsError && (
-        <p className="error-message">{roomsError}</p>
-      )}
+      {roomsError && <p className="error-message">{roomsError}</p>}
 
-      {roomMessage && (
-        <p className="success-message">{roomMessage}</p>
-      )}
+      {roomMessage && <p className="success-message">{roomMessage}</p>}
 
       {!roomsLoading && !roomsError && rooms.length === 0 && (
         <p>No rooms found. Add your first room.</p>
       )}
 
       {rooms.length > 0 && (
-        <div className="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Room Number</th>
-                <th>Room Type</th>
-                <th>Price / Night</th>
-                <th>Capacity</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+        <>
+          <div className="room-filter">
+            <label htmlFor="room-status-filter">Filter by Room Status:</label>
 
-            <tbody>
-              {rooms.map((room) => (
-                <tr key={room.id}>
-                  <td>{room.room_number}</td>
-                  <td>{room.room_type}</td>
-                  <td>
-                    RWF {Number(room.price_per_night).toLocaleString()}
-                  </td>
-                  <td>{room.capacity}</td>
-                  <td>{room.status}</td>
-                  <td>
-                    <button onClick={() => openEditRoomForm(room)}>
-                      Edit
-                    </button>
+            <select
+              id="room-status-filter"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="ALL">All Rooms</option>
+              <option value="VACANT">Vacant</option>
+              <option value="OCCUPIED">Occupied</option>
+              <option value="RESERVED">Reserved</option>
+              <option value="DIRTY">Dirty</option>
+              <option value="CLEANING">Cleaning</option>
+              <option value="OUT_OF_ORDER">Out of Order</option>
+              <option value="AVAILABLE">Available (Legacy)</option>
+              <option value="MAINTENANCE">Maintenance (Legacy)</option>
+            </select>
+          </div>
 
-                    <button onClick={() => handleDeleteRoom(room)}>
-                      Delete
-                    </button>
-                  </td>
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Room Number</th>
+                  <th>Category</th>
+                  <th>Price / Night</th>
+                  <th>Capacity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody>
+                {filteredRooms.map((room) => (
+                  <tr key={room.id}>
+                    <td>{room.room_number}</td>
+                    <td>{room.category_name || room.room_type}</td>
+                    <td>RWF {Number(room.price_per_night).toLocaleString()}</td>
+                    <td>{room.capacity}</td>
+                    <td>
+                      <span
+                        className={`room-status-badge ${room.status.toLowerCase()}`}
+                      >
+                        {room.status === "OUT_OF_ORDER"
+                          ? "Out of Order"
+                          : room.status === "MAINTENANCE"
+                            ? "Maintenance"
+                            : room.status === "AVAILABLE"
+                              ? "Available"
+                              : room.status.charAt(0) +
+                                room.status.slice(1).toLowerCase()}
+                      </span>
+                    </td>
+                    <td>
+                      <button onClick={() => openEditRoomForm(room)}>
+                        Edit
+                      </button>
+
+                      <button onClick={() => handleDeleteRoom(room)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {showRoomForm && (
@@ -97,17 +135,30 @@ function Rooms({
             required
           />
 
-          <label>Room Type</label>
-          <select
-            name="room_type"
-            value={roomForm.room_type}
-            onChange={handleRoomFormChange}
-          >
-            <option value="SINGLE">Single</option>
-            <option value="DOUBLE">Double</option>
-            <option value="DELUXE">Deluxe</option>
-            <option value="SUITE">Suite</option>
-          </select>
+          <label>Room Category</label>
+
+          {categoriesLoading ? (
+            <p>Loading categories...</p>
+          ) : (
+            <select
+              name="category"
+              value={roomForm.category}
+              onChange={handleRoomFormChange}
+              required
+            >
+              <option value="">Select a category</option>
+
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {categoriesError && (
+            <p className="error-message">{categoriesError}</p>
+          )}
 
           <label>Description</label>
           <textarea
@@ -149,11 +200,23 @@ function Rooms({
             value={roomForm.status}
             onChange={handleRoomFormChange}
           >
-            <option value="AVAILABLE">Available</option>
-            <option value="MAINTENANCE">Maintenance</option>
+            <option value="VACANT">Vacant</option>
+            <option value="OCCUPIED">Occupied</option>
+            <option value="RESERVED">Reserved</option>
+            <option value="DIRTY">Dirty</option>
+            <option value="CLEANING">Cleaning</option>
+            <option value="OUT_OF_ORDER">Out of Order</option>
+            <option value="AVAILABLE">Available (Legacy)</option>
+            <option value="MAINTENANCE">Maintenance (Legacy)</option>
           </select>
 
-          <button type="submit" disabled={savingRoom}>
+          <button
+            type="submit"
+            disabled={
+              savingRoom || categoriesLoading || categories.length === 0
+            }
+          >
+            {" "}
             {savingRoom
               ? "Saving..."
               : editingRoom

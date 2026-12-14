@@ -4,7 +4,9 @@ import Login from "./Login";
 import DashboardLayout from "./components/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import Rooms from "./pages/Rooms";
+import RoomCategories from "./pages/RoomCategories";
 import Bookings from "./pages/Bookings";
+import RoomAvailability from "./pages/RoomAvailability";
 import Customers from "./pages/Customers";
 import Employees from "./pages/Employees";
 import Payments from "./pages/Payments";
@@ -52,6 +54,9 @@ function App() {
   const [rooms, setRooms] = useState([]);
   const [roomsLoading, setRoomsLoading] = useState(false);
   const [roomsError, setRoomsError] = useState("");
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [categoriesError, setCategoriesError] = useState("");
   const [roomMessage, setRoomMessage] = useState("");
   const [showRoomForm, setShowRoomForm] = useState(false);
   const [editingRoom, setEditingRoom] = useState(null);
@@ -79,12 +84,13 @@ function App() {
 
   const emptyRoomForm = {
     room_number: "",
+    category: "",
     room_type: "SINGLE",
     description: "",
     price_per_night: "",
     capacity: "1",
     amenities: "",
-    status: "AVAILABLE",
+    status: "VACANT",
   };
 
   const [roomForm, setRoomForm] = useState(emptyRoomForm);
@@ -171,7 +177,25 @@ function App() {
       setRoomsLoading(false);
     }
   };
+  // Fetch room categories from Django
+  const fetchCategories = async () => {
+    setCategoriesLoading(true);
+    setCategoriesError("");
 
+    try {
+      const data = await apiRequest("/rooms/categories/");
+
+      const categoryList = Array.isArray(data)
+        ? data
+        : data.results || data.categories || [];
+
+      setCategories(categoryList);
+    } catch (error) {
+      setCategoriesError(error.message);
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
   const fetchCustomers = async () => {
     setCustomersLoading(true);
     setCustomersError("");
@@ -321,8 +345,16 @@ function App() {
 
   // Automatically load rooms when Rooms page opens
   useEffect(() => {
-    if (user && selectedPage === "Rooms") {
+    if (user && ["Rooms", "Room Availability"].includes(selectedPage)) {
       fetchRooms();
+    }
+
+    if (user && selectedPage === "Rooms") {
+      fetchCategories();
+    }
+
+    if (user && selectedPage === "Room Categories") {
+      fetchCategories();
     }
   }, [user, selectedPage]);
 
@@ -344,6 +376,7 @@ function App() {
 
     setRoomForm({
       room_number: room.room_number || "",
+      category: String(room.category || ""),
       room_type: room.room_type || "SINGLE",
       description: room.description || "",
       price_per_night: room.price_per_night || "",
@@ -363,6 +396,13 @@ function App() {
     setRoomForm((previous) => ({
       ...previous,
       [name]: value,
+      ...(name === "category"
+        ? {
+            room_type:
+              categories.find((category) => String(category.id) === value)
+                ?.code || previous.room_type,
+          }
+        : {}),
     }));
   };
 
@@ -376,6 +416,7 @@ function App() {
 
     const roomData = {
       ...roomForm,
+      category: Number(roomForm.category),
       price_per_night: Number(roomForm.price_per_night),
       capacity: Number(roomForm.capacity),
     };
@@ -530,6 +571,7 @@ function App() {
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "Rooms", icon: BedDouble },
     { name: "Bookings", icon: CalendarDays },
+    { name: "Room Availability", icon: CalendarDays },
     { name: "Customers", icon: Users },
     { name: "Payments", icon: CreditCard },
     { name: "Employees", icon: UserCog },
@@ -597,6 +639,9 @@ function App() {
     Rooms: (
       <Rooms
         rooms={rooms}
+        categories={categories}
+        categoriesLoading={categoriesLoading}
+        categoriesError={categoriesError}
         roomsLoading={roomsLoading}
         roomsError={roomsError}
         roomMessage={roomMessage}
@@ -615,13 +660,29 @@ function App() {
         emptyRoomForm={emptyRoomForm}
       />
     ),
-
+    "Room Categories": (
+      <RoomCategories
+        categories={categories}
+        categoriesLoading={categoriesLoading}
+        categoriesError={categoriesError}
+        fetchCategories={fetchCategories}
+      />
+    ),
     Bookings: (
       <Bookings
         bookings={bookings}
         bookingsError={bookingsError}
         getCustomerName={getCustomerName}
         getRoomName={getRoomName}
+      />
+    ),
+    "Room Availability": (
+      <RoomAvailability
+        rooms={rooms}
+        bookings={bookings}
+        roomsLoading={roomsLoading}
+        roomsError={roomsError}
+        bookingsError={bookingsError}
       />
     ),
 

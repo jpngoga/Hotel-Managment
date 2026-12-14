@@ -1,7 +1,7 @@
-
 import {
   LayoutDashboard,
   BedDouble,
+  Layers,
   CalendarDays,
   Users,
   CreditCard,
@@ -14,7 +14,9 @@ import {
 const navigation = [
   { name: "Dashboard", icon: LayoutDashboard },
   { name: "Rooms", icon: BedDouble },
+  { name: "Room Categories", icon: Layers },
   { name: "Bookings", icon: CalendarDays },
+  { name: "Room Availability", icon: CalendarDays },
   { name: "Customers", icon: Users },
   { name: "Payments", icon: CreditCard },
   { name: "Employees", icon: UserCog },
@@ -46,9 +48,7 @@ function Sidebar({ selectedPage, setSelectedPage, onLogout, loggingOut }) {
               key={item.name}
               onClick={() => setSelectedPage(item.name)}
               className={
-                selectedPage === item.name
-                  ? "nav-link active"
-                  : "nav-link"
+                selectedPage === item.name ? "nav-link active" : "nav-link"
               }
             >
               <Icon size={19} />

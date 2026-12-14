@@ -2,8 +2,8 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAdminUser
 
-from .models import Room
-from .serializers import RoomSerializer
+from .models import Room, RoomCategory
+from .serializers import RoomSerializer, RoomCategorySerializer
 
 
 class RoomListCreateView(generics.ListCreateAPIView):
@@ -11,7 +11,9 @@ class RoomListCreateView(generics.ListCreateAPIView):
     serializer_class = RoomSerializer
 
     def get_queryset(self):
-        queryset = Room.objects.all().order_by('room_number')
+        queryset = Room.objects.select_related(
+            'category'
+        ).all().order_by('room_number')
 
         room_type = self.request.query_params.get('room_type')
         status = self.request.query_params.get('status')
@@ -49,8 +51,52 @@ class RoomListCreateView(generics.ListCreateAPIView):
 
 class RoomDetailView(generics.RetrieveUpdateDestroyAPIView):
 
-    queryset = Room.objects.all()
+    queryset = Room.objects.select_related('category').all()
     serializer_class = RoomSerializer
+
+    def get_permissions(self):
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser()]
+
+        return [AllowAny()]
+
+
+class RoomCategoryListCreateView(generics.ListCreateAPIView):
+
+    serializer_class = RoomCategorySerializer
+
+    def get_queryset(self):
+        queryset = RoomCategory.objects.all().order_by('name')
+
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(is_active=True)
+
+        return queryset
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser()]
+
+        return [AllowAny()]
+
+
+class RoomCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+
+    serializer_class = RoomCategorySerializer
+
+    def get_queryset(self):
+        queryset = RoomCategory.objects.all()
+
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(is_active=True)
+
+        return queryset
 
     def get_permissions(self):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
