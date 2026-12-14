@@ -161,6 +161,21 @@ function App() {
     };
   }, [user]);
 
+  const fetchBookings = async () => {
+    setBookingsError("");
+
+    try {
+      const data = await apiRequest("/bookings/");
+      const bookingList = Array.isArray(data)
+        ? data
+        : data.results || data.bookings || [];
+
+      setBookings(bookingList);
+    } catch (error) {
+      setBookingsError(error.message);
+    }
+  };
+
   // Fetch all rooms from Django
   const fetchRooms = async () => {
     setRoomsLoading(true);
@@ -680,6 +695,8 @@ function App() {
         bookingsError={bookingsError}
         getCustomerName={getCustomerName}
         getRoomName={getRoomName}
+        rooms={rooms}
+        fetchBookings={fetchBookings}
       />
     ),
     "Room Availability": (

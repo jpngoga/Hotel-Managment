@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { apiRequest } from "../services/api";
 import "./Rooms.css";
+import bedroom1 from "../assets/bedroom 1.png";
+import bedroom2 from "../assets/Bedroom2.png";
+import bedroom4 from "../assets/Bedroom4.png";
+import bedroom7 from "../assets/Bedroom7.png";
 function Rooms({
   rooms,
   categories,
@@ -24,6 +28,12 @@ function Rooms({
   emptyRoomForm,
 }) {
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const roomImages = {
+    SINGLE: bedroom1,
+    DOUBLE: bedroom2,
+    DELUXE: bedroom4,
+    SUITE: bedroom7,
+  };
 
   const filteredRooms =
     statusFilter === "ALL"
@@ -77,6 +87,7 @@ function Rooms({
               <thead>
                 <tr>
                   <th>Room Number</th>
+                  <th>Photo</th>
                   <th>Category</th>
                   <th>Price / Night</th>
                   <th>Capacity</th>
@@ -89,6 +100,13 @@ function Rooms({
                 {filteredRooms.map((room) => (
                   <tr key={room.id}>
                     <td>{room.room_number}</td>
+                    <td>
+                      <img
+                        src={roomImages[room.room_type] || bedroom2}
+                        alt={`${room.room_type} room`}
+                        className="room-thumbnail"
+                      />
+                    </td>
                     <td>{room.category_name || room.room_type}</td>
                     <td>RWF {Number(room.price_per_night).toLocaleString()}</td>
                     <td>{room.capacity}</td>
@@ -110,7 +128,6 @@ function Rooms({
                       <button onClick={() => openEditRoomForm(room)}>
                         Edit
                       </button>
-
                       <button onClick={() => handleDeleteRoom(room)}>
                         Delete
                       </button>

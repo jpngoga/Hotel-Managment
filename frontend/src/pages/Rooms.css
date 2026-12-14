@@ -89,3 +89,24 @@
     width: 100%;
   }
 }
+/* Room Photo Thumbnails */
+/* Room Photo Thumbnails */
+
+.room-thumbnail {
+  width: 75px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e5d7c5;
+  display: block;
+  cursor: zoom-in;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+}
+
+.room-thumbnail:hover {
+  transform: scale(2.2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  z-index: 100;
+  position: relative;
+}

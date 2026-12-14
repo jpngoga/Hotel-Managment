@@ -949,3 +949,99 @@
     width: 100%;
   }
 }
+
+/* GrandStay - Booking Room Transfer */
+
+.dashboard .transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 620px;
+  margin: 28px auto;
+  padding: 28px;
+  background: #fffaf2;
+  border: 1px solid #e5d7c5;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(62, 42, 25, 0.09);
+}
+
+.dashboard .transfer-form h3 {
+  margin: 0;
+  padding-bottom: 14px;
+  color: #493426;
+  font-size: 21px;
+  border-bottom: 1px solid #eadcc9;
+}
+
+.dashboard .transfer-form p {
+  margin: 0;
+  color: #806c59;
+  line-height: 1.6;
+}
+
+.dashboard .transfer-form label {
+  margin-top: 5px;
+  color: #70543b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dashboard .transfer-form select,
+.dashboard .transfer-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  color: #38291f;
+  background: #fffdf8;
+  border: 1px solid #dfd0bd;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.dashboard .transfer-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.dashboard .transfer-form select:focus,
+.dashboard .transfer-form textarea:focus {
+  outline: none;
+  border-color: #b08a56;
+  box-shadow: 0 0 0 3px rgba(176, 138, 86, 0.15);
+}
+
+.dashboard .transfer-form button {
+  padding: 12px 20px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard .transfer-form button[type="submit"] {
+  margin-top: 8px;
+  color: #fffaf2;
+  background: #755239;
+}
+
+.dashboard .transfer-form button[type="submit"]:hover {
+  background: #4b3324;
+}
+
+.dashboard .transfer-form button[type="button"] {
+  color: #594735;
+  background: #eadfce;
+  border: 1px solid #dfc59c;
+}
+
+.dashboard .transfer-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .dashboard .transfer-form {
+    margin: 18px 0;
+    padding: 20px;
+  }
+}
