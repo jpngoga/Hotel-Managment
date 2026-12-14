@@ -1,9 +1,7 @@
 
 from rest_framework import serializers
 
-from .models import Room, RoomCategory, RoomPricingPlan
-
-
+from .models import Room, RoomCategory, RoomPricingPlan, RoomServiceRecord
 class RoomCategorySerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -121,3 +119,30 @@ class RoomPricingPlanSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+class RoomServiceRecordSerializer(serializers.ModelSerializer):
+    room_number = serializers.CharField(
+        source='room.room_number',
+        read_only=True
+    )
+
+    created_by_name = serializers.CharField(
+        source='created_by.username',
+        read_only=True
+    )
+
+    class Meta:
+        model = RoomServiceRecord
+        fields = '__all__'
+        read_only_fields = (
+            'id',
+            'created_by',
+            'created_at',
+            'updated_at',
+        )
+
+    def validate_cost(self, value):
+        if value < 0:
+            raise serializers.ValidationError(
+                "Cost cannot be negative."
+            )
+        return value

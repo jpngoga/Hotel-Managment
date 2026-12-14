@@ -9,6 +9,7 @@ import {
   UserCog,
   BarChart3,
   Settings,
+  Wrench,
   LogOut,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ const navigation = [
   { name: "Rooms", icon: BedDouble },
   { name: "Room Categories", icon: Layers },
   { name: "Room Pricing Plans", icon: Tags },
+  { name: "Room Maintenance", icon: Wrench },
   { name: "Bookings", icon: CalendarDays },
   { name: "Room Availability", icon: CalendarDays },
   { name: "Customers", icon: Users },

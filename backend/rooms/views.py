@@ -1,12 +1,12 @@
 
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAdminUser
-
-from .models import Room, RoomCategory, RoomPricingPlan
+from .models import Room, RoomCategory, RoomPricingPlan, RoomServiceRecord
 from .serializers import (
     RoomSerializer,
     RoomCategorySerializer,
     RoomPricingPlanSerializer,
+    RoomServiceRecordSerializer
 )
 
 
@@ -144,3 +144,38 @@ class RoomPricingPlanDetailView(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
             return [IsAdminUser()]
         return [AllowAny()]
+
+class RoomServiceRecordListCreateView(generics.ListCreateAPIView):
+    serializer_class = RoomServiceRecordSerializer
+    permission_classes = [IsAdminUser]
+
+    def get_queryset(self):
+        queryset = RoomServiceRecord.objects.select_related(
+            'room', 'created_by'
+        ).all().order_by('-scheduled_date', '-created_at')
+
+        room = self.request.query_params.get('room')
+        record_type = self.request.query_params.get('record_type')
+        status = self.request.query_params.get('status')
+
+        if room:
+            queryset = queryset.filter(room_id=room)
+
+        if record_type:
+            queryset = queryset.filter(record_type=record_type.upper())
+
+        if status:
+            queryset = queryset.filter(status=status.upper())
+
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+class RoomServiceRecordDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = RoomServiceRecord.objects.select_related(
+        'room', 'created_by'
+    ).all()
+    serializer_class = RoomServiceRecordSerializer
+    permission_classes = [IsAdminUser]

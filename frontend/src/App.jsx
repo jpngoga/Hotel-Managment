@@ -12,6 +12,7 @@ import Employees from "./pages/Employees";
 import Payments from "./pages/Payments";
 import Reports from "./pages/Reports";
 import RoomPricingPlans from "./pages/RoomPricingPlans";
+import RoomServiceRecords from "./pages/RoomServiceRecords";
 
 import {
   LayoutDashboard,
@@ -28,6 +29,7 @@ import {
   ArrowUpRight,
   Clock,
   CheckCircle,
+  Wrench,
 } from "lucide-react";
 
 import "./App.css";
@@ -577,6 +579,7 @@ function App() {
     { name: "Payments", icon: CreditCard },
     { name: "Employees", icon: UserCog },
     { name: "Reports", icon: BarChart3 },
+    { name: "Room Maintenance", icon: Wrench },
   ];
 
   const availableRooms = dashboardData?.available_rooms ?? 0;
@@ -670,6 +673,7 @@ function App() {
       />
     ),
     "Room Pricing Plans": <RoomPricingPlans />,
+    "Room Maintenance": <RoomServiceRecords />,
     Bookings: (
       <Bookings
         bookings={bookings}

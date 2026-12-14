@@ -8,6 +8,8 @@ from .views import (
     RoomCategoryDetailView,
     RoomPricingPlanListCreateView,
     RoomPricingPlanDetailView,
+    RoomServiceRecordListCreateView,
+    RoomServiceRecordDetailView,
 )
 
 urlpatterns = [
@@ -37,5 +39,17 @@ urlpatterns = [
         'pricing-plans/<int:pk>/',
         RoomPricingPlanDetailView.as_view(),
         name='pricing-plan-detail'
+    ),
+
+    path(
+        'service-records/',
+        RoomServiceRecordListCreateView.as_view(),
+        name='service-record-list-create'
+    ),
+
+    path(
+        'service-records/<int:pk>/',
+        RoomServiceRecordDetailView.as_view(),
+        name='service-record-detail'
     ),
 ]
