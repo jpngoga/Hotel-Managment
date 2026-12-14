@@ -44,3 +44,43 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"Booking {self.id} - Room {self.room.room_number}"
+
+
+
+class RoomTransfer(models.Model):
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        related_name='room_transfers'
+    )
+
+    from_room = models.ForeignKey(
+        Room,
+        on_delete=models.PROTECT,
+        related_name='transfers_from'
+    )
+
+    to_room = models.ForeignKey(
+        Room,
+        on_delete=models.PROTECT,
+        related_name='transfers_to'
+    )
+
+    transferred_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='room_transfers'
+    )
+
+    reason = models.TextField(blank=True)
+
+    transferred_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return (
+            f"Booking {self.booking_id}: "
+            f"Room {self.from_room.room_number} to "
+            f"Room {self.to_room.room_number}"
+        )

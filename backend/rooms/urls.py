@@ -6,10 +6,13 @@ from .views import (
     RoomDetailView,
     RoomCategoryListCreateView,
     RoomCategoryDetailView,
+    RoomPricingPlanListCreateView,
+    RoomPricingPlanDetailView,
 )
 
 urlpatterns = [
     path('', RoomListCreateView.as_view(), name='room-list-create'),
+
     path('<int:pk>/', RoomDetailView.as_view(), name='room-detail'),
 
     path(
@@ -22,5 +25,17 @@ urlpatterns = [
         'categories/<int:pk>/',
         RoomCategoryDetailView.as_view(),
         name='room-category-detail'
+    ),
+
+    path(
+        'pricing-plans/',
+        RoomPricingPlanListCreateView.as_view(),
+        name='pricing-plan-list-create'
+    ),
+
+    path(
+        'pricing-plans/<int:pk>/',
+        RoomPricingPlanDetailView.as_view(),
+        name='pricing-plan-detail'
     ),
 ]

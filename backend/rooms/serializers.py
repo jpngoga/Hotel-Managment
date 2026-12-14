@@ -1,6 +1,7 @@
 
 from rest_framework import serializers
-from .models import Room, RoomCategory
+
+from .models import Room, RoomCategory, RoomPricingPlan
 
 
 class RoomCategorySerializer(serializers.ModelSerializer):
@@ -58,3 +59,65 @@ class RoomSerializer(serializers.ModelSerializer):
                 "Room capacity must be at least one."
             )
         return value
+
+
+class RoomPricingPlanSerializer(serializers.ModelSerializer):
+
+    category_name = serializers.CharField(
+        source='category.name',
+        read_only=True
+    )
+
+    class Meta:
+        model = RoomPricingPlan
+        fields = '__all__'
+        read_only_fields = (
+            'id',
+            'created_at',
+            'updated_at',
+        )
+
+    def validate_price_per_night(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Pricing plan amount must be greater than zero."
+            )
+        return value
+
+    def validate(self, attrs):
+        instance = self.instance
+
+        pricing_type = attrs.get(
+            'pricing_type',
+            instance.pricing_type if instance else None
+        )
+        start_date = attrs.get(
+            'start_date',
+            instance.start_date if instance else None
+        )
+        end_date = attrs.get(
+            'end_date',
+            instance.end_date if instance else None
+        )
+        event_name = attrs.get(
+            'event_name',
+            instance.event_name if instance else ''
+        )
+
+        if start_date and end_date and end_date < start_date:
+            raise serializers.ValidationError({
+                'end_date': 'End date cannot be before start date.'
+            })
+
+        if pricing_type in ('SEASONAL', 'EVENT'):
+            if not start_date or not end_date:
+                raise serializers.ValidationError(
+                    'Seasonal and event plans require start and end dates.'
+                )
+
+        if pricing_type == 'EVENT' and not event_name.strip():
+            raise serializers.ValidationError({
+                'event_name': 'Event plans require an event name.'
+            })
+
+        return attrs

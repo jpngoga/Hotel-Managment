@@ -2,12 +2,15 @@
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAdminUser
 
-from .models import Room, RoomCategory
-from .serializers import RoomSerializer, RoomCategorySerializer
+from .models import Room, RoomCategory, RoomPricingPlan
+from .serializers import (
+    RoomSerializer,
+    RoomCategorySerializer,
+    RoomPricingPlanSerializer,
+)
 
 
 class RoomListCreateView(generics.ListCreateAPIView):
-
     serializer_class = RoomSerializer
 
     def get_queryset(self):
@@ -23,20 +26,12 @@ class RoomListCreateView(generics.ListCreateAPIView):
 
         if room_type:
             queryset = queryset.filter(room_type=room_type.upper())
-
         if status:
             queryset = queryset.filter(status=status.upper())
-
         if min_price:
-            queryset = queryset.filter(
-                price_per_night__gte=min_price
-            )
-
+            queryset = queryset.filter(price_per_night__gte=min_price)
         if max_price:
-            queryset = queryset.filter(
-                price_per_night__lte=max_price
-            )
-
+            queryset = queryset.filter(price_per_night__lte=max_price)
         if capacity:
             queryset = queryset.filter(capacity__gte=capacity)
 
@@ -45,24 +40,20 @@ class RoomListCreateView(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsAdminUser()]
-
         return [AllowAny()]
 
 
 class RoomDetailView(generics.RetrieveUpdateDestroyAPIView):
-
     queryset = Room.objects.select_related('category').all()
     serializer_class = RoomSerializer
 
     def get_permissions(self):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
             return [IsAdminUser()]
-
         return [AllowAny()]
 
 
 class RoomCategoryListCreateView(generics.ListCreateAPIView):
-
     serializer_class = RoomCategorySerializer
 
     def get_queryset(self):
@@ -79,12 +70,10 @@ class RoomCategoryListCreateView(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsAdminUser()]
-
         return [AllowAny()]
 
 
 class RoomCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
-
     serializer_class = RoomCategorySerializer
 
     def get_queryset(self):
@@ -101,5 +90,57 @@ class RoomCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_permissions(self):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
             return [IsAdminUser()]
+        return [AllowAny()]
 
+
+class RoomPricingPlanListCreateView(generics.ListCreateAPIView):
+    serializer_class = RoomPricingPlanSerializer
+
+    def get_queryset(self):
+        queryset = RoomPricingPlan.objects.select_related(
+            'category'
+        ).all().order_by('-priority', 'name')
+
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(is_active=True)
+
+        pricing_type = self.request.query_params.get('pricing_type')
+        category = self.request.query_params.get('category')
+
+        if pricing_type:
+            queryset = queryset.filter(pricing_type=pricing_type.upper())
+
+        if category:
+            queryset = queryset.filter(category_id=category)
+
+        return queryset
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAdminUser()]
+        return [AllowAny()]
+
+
+class RoomPricingPlanDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = RoomPricingPlanSerializer
+
+    def get_queryset(self):
+        queryset = RoomPricingPlan.objects.select_related(
+            'category'
+        ).all()
+
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            queryset = queryset.filter(is_active=True)
+
+        return queryset
+
+    def get_permissions(self):
+        if self.request.method in ['PUT', 'PATCH', 'DELETE']:
+            return [IsAdminUser()]
         return [AllowAny()]

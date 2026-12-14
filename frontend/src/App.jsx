@@ -11,6 +11,7 @@ import Customers from "./pages/Customers";
 import Employees from "./pages/Employees";
 import Payments from "./pages/Payments";
 import Reports from "./pages/Reports";
+import RoomPricingPlans from "./pages/RoomPricingPlans";
 
 import {
   LayoutDashboard,
@@ -668,6 +669,7 @@ function App() {
         fetchCategories={fetchCategories}
       />
     ),
+    "Room Pricing Plans": <RoomPricingPlans />,
     Bookings: (
       <Bookings
         bookings={bookings}

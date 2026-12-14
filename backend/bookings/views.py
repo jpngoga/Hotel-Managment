@@ -1,11 +1,86 @@
+
 from decimal import Decimal
 
+from django.db import transaction
 from django.utils import timezone
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
 
-from .models import Booking
+from rest_framework import generics, status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError, PermissionDenied
+from rest_framework.response import Response
+
+from rooms.models import Room, RoomPricingPlan
+
+from .models import Booking, RoomTransfer
 from .serializers import BookingSerializer
+
+
+def calculate_booking_total(room, check_in, check_out):
+    """
+    Calculate the booking total using the best applicable
+    pricing plan for each night.
+    """
+
+    plans = list(
+        RoomPricingPlan.objects.filter(
+            is_active=True
+        ).filter(
+            category__isnull=True
+        ) | RoomPricingPlan.objects.filter(
+            is_active=True,
+            category_id=room.category_id
+        )
+    ) if room.category_id else list(
+        RoomPricingPlan.objects.filter(
+            is_active=True,
+            category__isnull=True
+        )
+    )
+
+    # Higher priority wins. Category-specific plans win ties.
+    plans.sort(
+        key=lambda plan: (
+            -plan.priority,
+            plan.category_id is None
+        )
+    )
+
+    total = Decimal('0.00')
+    current_date = check_in
+
+    while current_date < check_out:
+        selected_price = room.price_per_night
+
+        for plan in plans:
+            # Apply optional date boundaries.
+            if plan.start_date and current_date < plan.start_date:
+                continue
+
+            if plan.end_date and current_date > plan.end_date:
+                continue
+
+            # Check whether the plan applies to this night.
+            if plan.pricing_type == 'STANDARD':
+                applies = True
+
+            elif plan.pricing_type == 'WEEKEND':
+                applies = current_date.weekday() >= 5
+
+            elif plan.pricing_type in ('SEASONAL', 'EVENT'):
+                applies = True
+
+            else:
+                applies = False
+
+            if applies:
+                selected_price = plan.price_per_night
+                break
+
+        total += selected_price
+        current_date += timezone.timedelta(days=1)
+
+    return total
 
 
 class BookingListCreateView(generics.ListCreateAPIView):
@@ -28,37 +103,46 @@ class BookingListCreateView(generics.ListCreateAPIView):
         check_out = serializer.validated_data['check_out']
 
         if check_in < timezone.localdate():
-            from rest_framework.exceptions import ValidationError
             raise ValidationError(
                 "Check-in date cannot be in the past."
             )
 
-        overlapping_bookings = Booking.objects.filter(
-            room=room,
-            status__in=[
-                Booking.BookingStatus.PENDING,
-                Booking.BookingStatus.CONFIRMED
-            ],
-            check_in__lt=check_out,
-            check_out__gt=check_in
-        )
-
-        if overlapping_bookings.exists():
-            from rest_framework.exceptions import ValidationError
+        if room.status in [
+            'DIRTY',
+            'CLEANING',
+            'OUT_OF_ORDER',
+            'MAINTENANCE'
+        ]:
             raise ValidationError(
-                "This room is already booked for the selected dates."
+                "This room is not currently available for booking."
             )
 
-        number_of_nights = (check_out - check_in).days
+        with transaction.atomic():
+            overlapping = Booking.objects.select_for_update().filter(
+                room=room,
+                status__in=[
+                    Booking.BookingStatus.PENDING,
+                    Booking.BookingStatus.CONFIRMED
+                ],
+                check_in__lt=check_out,
+                check_out__gt=check_in
+            )
 
-        total_price = (
-            room.price_per_night * Decimal(number_of_nights)
-        )
+            if overlapping.exists():
+                raise ValidationError(
+                    "This room is already booked for the selected dates."
+                )
 
-        serializer.save(
-            customer=self.request.user,
-            total_price=total_price
-        )
+            total_price = calculate_booking_total(
+                room,
+                check_in,
+                check_out
+            )
+
+            serializer.save(
+                customer=self.request.user,
+                total_price=total_price
+            )
 
 
 class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -74,20 +158,185 @@ class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
         return Booking.objects.filter(customer=user)
 
     def perform_update(self, serializer):
-        from rest_framework.exceptions import ValidationError
-
         if not self.request.user.is_staff:
-            raise ValidationError(
+            raise PermissionDenied(
                 "Only staff members can update bookings."
             )
 
-        serializer.save()
+        instance = self.get_object()
+
+        room = serializer.validated_data.get(
+            'room', instance.room
+        )
+        check_in = serializer.validated_data.get(
+            'check_in', instance.check_in
+        )
+        check_out = serializer.validated_data.get(
+            'check_out', instance.check_out
+        )
+        booking_status = serializer.validated_data.get(
+            'status', instance.status
+        )
+
+        if check_in < timezone.localdate() and (
+            check_in != instance.check_in
+        ):
+            raise ValidationError(
+                "Check-in date cannot be moved into the past."
+            )
+
+        if room.status in [
+            'DIRTY',
+            'CLEANING',
+            'OUT_OF_ORDER',
+            'MAINTENANCE'
+        ] and room != instance.room:
+            raise ValidationError(
+                "The selected room is not available for booking."
+            )
+
+        with transaction.atomic():
+            if booking_status in [
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED
+            ]:
+                overlapping = Booking.objects.select_for_update().filter(
+                    room=room,
+                    status__in=[
+                        Booking.BookingStatus.PENDING,
+                        Booking.BookingStatus.CONFIRMED
+                    ],
+                    check_in__lt=check_out,
+                    check_out__gt=check_in
+                ).exclude(pk=instance.pk)
+
+                if overlapping.exists():
+                    raise ValidationError(
+                        "This room is already booked for the selected dates."
+                    )
+
+            total_price = calculate_booking_total(
+                room,
+                check_in,
+                check_out
+            )
+
+            serializer.save(total_price=total_price)
 
     def perform_destroy(self, instance):
         if not self.request.user.is_staff:
-            from rest_framework.exceptions import PermissionDenied
             raise PermissionDenied(
                 "Only staff members can delete bookings."
             )
 
         instance.delete()
+
+
+class RoomTransferCreateView(generics.GenericAPIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can transfer rooms."
+            )
+
+        new_room_id = request.data.get('new_room_id')
+        reason = request.data.get('reason', '')
+
+        if not new_room_id:
+            raise ValidationError(
+                {"new_room_id": "A destination room is required."}
+            )
+
+        with transaction.atomic():
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status not in [
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED
+            ]:
+                raise ValidationError(
+                    "Only pending or confirmed bookings can be transferred."
+                )
+
+            new_room = get_object_or_404(
+                Room.objects.select_for_update(),
+                pk=new_room_id
+            )
+
+            if new_room.id == booking.room_id:
+                raise ValidationError(
+                    "The destination must be a different room."
+                )
+
+            if booking.number_of_guests > new_room.capacity:
+                raise ValidationError(
+                    "The destination room does not have enough capacity."
+                )
+
+            unavailable_statuses = [
+                'OCCUPIED',
+                'RESERVED',
+                'DIRTY',
+                'CLEANING',
+                'OUT_OF_ORDER',
+                'MAINTENANCE'
+            ]
+
+            if new_room.status in unavailable_statuses:
+                raise ValidationError(
+                    "The destination room is not operationally available."
+                )
+
+            overlapping = Booking.objects.select_for_update().filter(
+                room=new_room,
+                status__in=[
+                    Booking.BookingStatus.PENDING,
+                    Booking.BookingStatus.CONFIRMED
+                ],
+                check_in__lt=booking.check_out,
+                check_out__gt=booking.check_in
+            )
+
+            if overlapping.exists():
+                raise ValidationError(
+                    "The destination room is already booked for these dates."
+                )
+
+            old_room = booking.room
+
+            RoomTransfer.objects.create(
+                booking=booking,
+                from_room=old_room,
+                to_room=new_room,
+                transferred_by=request.user,
+                reason=reason
+            )
+
+            booking.room = new_room
+            booking.total_price = calculate_booking_total(
+                new_room,
+                booking.check_in,
+                booking.check_out
+            )
+
+            booking.save(update_fields=[
+                'room',
+                'total_price',
+                'updated_at'
+            ])
+
+        return Response(
+            {
+                "message": "Room transferred successfully.",
+                "booking_id": booking.id,
+                "from_room": old_room.room_number,
+                "to_room": new_room.room_number,
+                "new_total_price": str(booking.total_price)
+            },
+            status=status.HTTP_200_OK
+        )
