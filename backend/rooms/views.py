@@ -1,6 +1,15 @@
+from typing import Self
+
+from django.db import transaction
+from django.db.migrations import serializer
+from django.utils import timezone
 
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.exceptions import ValidationError
+
+from bookings.models import Booking
+
 from .models import Room, RoomCategory, RoomPricingPlan, RoomServiceRecord
 from .serializers import (
     RoomSerializer,
@@ -145,6 +154,38 @@ class RoomPricingPlanDetailView(generics.RetrieveUpdateDestroyAPIView):
             return [IsAdminUser()]
         return [AllowAny()]
 
+def start_room_maintenance(room_id):
+    with transaction.atomic():
+        room = Room.objects.select_for_update().get(pk=room_id)
+
+        if room.status in [
+            Room.RoomStatus.OCCUPIED,
+            Room.RoomStatus.RESERVED,
+        ]:
+            raise ValidationError(
+                "Maintenance cannot start while the room "
+                "is occupied or reserved."
+            )
+
+        active_bookings = Booking.objects.select_for_update().filter(
+            room=room,
+            status__in=[
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED,
+            ],
+            check_out__gt=timezone.localdate(),
+        )
+
+        if active_bookings.exists():
+            raise ValidationError(
+                "Maintenance cannot start because this room "
+                "has a future pending or confirmed booking."
+            )
+
+        room.status = Room.RoomStatus.OUT_OF_ORDER
+        room.save(update_fields=['status', 'updated_at'])
+
+
 class RoomServiceRecordListCreateView(generics.ListCreateAPIView):
     serializer_class = RoomServiceRecordSerializer
     permission_classes = [IsAdminUser]
@@ -170,8 +211,23 @@ class RoomServiceRecordListCreateView(generics.ListCreateAPIView):
         return queryset
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        validated_data = serializer.validated_data
 
+        record_type = validated_data.get('record_type')
+        record_status = validated_data.get(
+            'status',
+            RoomServiceRecord.RecordStatus.SCHEDULED
+        )
+        room = validated_data['room']
+
+        with transaction.atomic():
+            serializer.save(created_by=self.request.user)
+
+            if (
+                record_type == RoomServiceRecord.RecordType.MAINTENANCE
+                and record_status == RoomServiceRecord.RecordStatus.IN_PROGRESS
+            ):
+                start_room_maintenance(room.pk)
 
 class RoomServiceRecordDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = RoomServiceRecord.objects.select_related(
@@ -179,3 +235,33 @@ class RoomServiceRecordDetailView(generics.RetrieveUpdateDestroyAPIView):
     ).all()
     serializer_class = RoomServiceRecordSerializer
     permission_classes = [IsAdminUser]
+    def perform_update(self, serializer):
+        instance = self.get_object()
+
+        new_record_type = serializer.validated_data.get(
+            'record_type', instance.record_type
+        )
+        new_status = serializer.validated_data.get(
+            'status', instance.status
+        )
+        new_room = serializer.validated_data.get(
+            'room', instance.room
+        )
+
+        should_start_maintenance = (
+            new_record_type == RoomServiceRecord.RecordType.MAINTENANCE
+            and new_status == RoomServiceRecord.RecordStatus.IN_PROGRESS
+            and (
+                instance.record_type != RoomServiceRecord.RecordType.MAINTENANCE
+                or instance.status != RoomServiceRecord.RecordStatus.IN_PROGRESS
+                or instance.room_id != new_room.pk
+            )
+        )
+
+        with transaction.atomic():
+            serializer.save()
+
+            if should_start_maintenance:
+                start_room_maintenance(new_room.pk)
+
+    
