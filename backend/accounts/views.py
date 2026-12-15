@@ -52,6 +52,7 @@ class LoginView(APIView):
                 'username': user.username,
                 'email': user.email,
                 'role': user.role,
+                'is_staff': user.is_staff,
             }
         })
 

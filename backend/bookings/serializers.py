@@ -24,13 +24,17 @@ class BookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking
         fields = '__all__'
+
         read_only_fields = (
             'id',
-            'customer',
             'total_price',
             'created_at',
             'updated_at'
-        )
+    )
+
+        extra_kwargs = {
+            'customer': {'required': False}
+    }
 
     def get_amount_paid(self, obj):
         return obj.payments.filter(

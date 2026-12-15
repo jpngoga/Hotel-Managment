@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { apiRequest } from "../services/api";
 
+import "./Bookings.css";
+
 function Bookings({
   bookings,
   bookingsError,
   getCustomerName,
   getRoomName,
   rooms = [],
+  customers = [],
+  customersLoading = false,
+  customersError = "",
+  isStaff = false,
   fetchBookings,
 }) {
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -15,6 +21,214 @@ function Bookings({
   const [transferring, setTransferring] = useState(false);
   const [transferMessage, setTransferMessage] = useState("");
   const [transferError, setTransferError] = useState("");
+  const [showBookingForm, setShowBookingForm] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [selectedRoom, setSelectedRoom] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [numberOfGuests, setNumberOfGuests] = useState(1);
+  const [creatingBooking, setCreatingBooking] = useState(false);
+  const [bookingMessage, setBookingMessage] = useState("");
+  const [bookingError, setBookingError] = useState("");
+  const [editingBooking, setEditingBooking] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [editMessage, setEditMessage] = useState("");
+
+  const [cancellingBooking, setCancellingBooking] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [bookingToConfirm, setBookingToConfirm] = useState(null);
+
+  const handleCreateBooking = async (event) => {
+    event.preventDefault();
+
+    setBookingError("");
+    setBookingMessage("");
+
+    if (!selectedCustomer || !selectedRoom || !checkIn || !checkOut) {
+      setBookingError("Please complete all required fields.");
+      return;
+    }
+
+    if (checkOut <= checkIn) {
+      setBookingError("Check-out must be after check-in.");
+      return;
+    }
+
+    const room = rooms.find((item) => item.id === Number(selectedRoom));
+
+    if (!room) {
+      setBookingError("Selected room could not be found.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(numberOfGuests)) ||
+      Number(numberOfGuests) < 1
+    ) {
+      setBookingError("Please enter a valid number of guests.");
+      return;
+    }
+
+    if (Number(numberOfGuests) > Number(room.capacity)) {
+      setBookingError(
+        `This room can accommodate a maximum of ${room.capacity} guests.`,
+      );
+      return;
+    }
+
+    setCreatingBooking(true);
+
+    try {
+      await apiRequest("/bookings/", {
+        method: "POST",
+        body: JSON.stringify({
+          customer: Number(selectedCustomer),
+          room: Number(selectedRoom),
+          check_in: checkIn,
+          check_out: checkOut,
+          number_of_guests: Number(numberOfGuests),
+        }),
+      });
+
+      setBookingMessage("Booking created successfully.");
+
+      setSelectedCustomer("");
+      setSelectedRoom("");
+      setCheckIn("");
+      setCheckOut("");
+      setNumberOfGuests(1);
+      setShowBookingForm(false);
+
+      await fetchBookings();
+    } catch (error) {
+      setBookingError(error.message);
+    } finally {
+      setCreatingBooking(false);
+    }
+  };
+
+  const openEditForm = (booking) => {
+    setEditingBooking({
+      ...booking,
+      room:
+        typeof booking.room === "object"
+          ? String(booking.room.id)
+          : String(booking.room),
+      check_in: booking.check_in,
+      check_out: booking.check_out,
+      number_of_guests: booking.number_of_guests,
+    });
+
+    setEditError("");
+    setEditMessage("");
+  };
+
+  const handleEditBooking = async (event) => {
+    event.preventDefault();
+
+    if (!editingBooking) return;
+
+    setEditError("");
+    setEditMessage("");
+
+    if (
+      !editingBooking.room ||
+      !editingBooking.check_in ||
+      !editingBooking.check_out
+    ) {
+      setEditError("Please complete all required fields.");
+      return;
+    }
+
+    if (editingBooking.check_out <= editingBooking.check_in) {
+      setEditError("Check-out must be after check-in.");
+      return;
+    }
+
+    const room = rooms.find((item) => item.id === Number(editingBooking.room));
+
+    if (!room) {
+      setEditError("Selected room could not be found.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(editingBooking.number_of_guests)) ||
+      Number(editingBooking.number_of_guests) < 1
+    ) {
+      setEditError("Please enter a valid number of guests.");
+      return;
+    }
+
+    if (Number(editingBooking.number_of_guests) > Number(room.capacity)) {
+      setEditError(
+        `This room can accommodate a maximum of ${room.capacity} guests.`,
+      );
+      return;
+    }
+
+    setSavingEdit(true);
+
+    try {
+      await apiRequest(`/bookings/${editingBooking.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          room: Number(editingBooking.room),
+          check_in: editingBooking.check_in,
+          check_out: editingBooking.check_out,
+          number_of_guests: Number(editingBooking.number_of_guests),
+        }),
+      });
+
+      setEditMessage("Booking updated successfully.");
+      setEditingBooking(null);
+
+      if (fetchBookings) {
+        await fetchBookings();
+      }
+    } catch (error) {
+      setEditError(error.message);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleCancelBooking = (booking) => {
+    setBookingToConfirm(booking);
+    setCancelError("");
+  };
+
+  const confirmCancelBooking = async () => {
+    if (!bookingToConfirm) return;
+
+    const booking = bookingToConfirm;
+
+    setCancellingBooking(booking.id);
+    setCancelling(true);
+    setCancelError("");
+
+    try {
+      await apiRequest(`/bookings/${booking.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: "CANCELLED",
+        }),
+      });
+
+      setBookingToConfirm(null);
+
+      if (fetchBookings) {
+        await fetchBookings();
+      }
+    } catch (error) {
+      setCancelError(error.message);
+    } finally {
+      setCancelling(false);
+      setCancellingBooking(null);
+    }
+  };
 
   const openTransferForm = (booking) => {
     setSelectedBooking(booking);
@@ -93,7 +307,245 @@ function Bookings({
         </div>
       </div>
 
+      {isStaff && (
+        <button
+          type="button"
+          className="booking-create-button"
+          onClick={() => {
+            setShowBookingForm((previous) => !previous);
+            setBookingError("");
+            setBookingMessage("");
+          }}
+        >
+          {showBookingForm ? "Close Booking Form" : "Create Booking"}
+        </button>
+      )}
+
+      {bookingMessage && <p className="success-message">{bookingMessage}</p>}
+
+      {bookingError && <p className="error-message">{bookingError}</p>}
+
+      {customersError && <p className="error-message">{customersError}</p>}
+
       {bookingsError && <p className="error-message">{bookingsError}</p>}
+
+      {isStaff && showBookingForm && (
+        <form className="transfer-form" onSubmit={handleCreateBooking}>
+          <h3>Create New Booking</h3>
+
+          <label htmlFor="booking-customer">Customer</label>
+          <select
+            id="booking-customer"
+            value={selectedCustomer}
+            onChange={(event) => setSelectedCustomer(event.target.value)}
+            required
+            disabled={customersLoading || creatingBooking}
+          >
+            <option value="">
+              {customersLoading ? "Loading customers..." : "Select customer"}
+            </option>
+
+            {customers.map((customer) => (
+              <option
+                key={customer.id}
+                value={customer.user}
+                disabled={!customer.user}
+              >
+                {customer.username} — {customer.email}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="booking-room">Room</label>
+          <select
+            id="booking-room"
+            value={selectedRoom}
+            onChange={(event) => setSelectedRoom(event.target.value)}
+            required
+            disabled={creatingBooking}
+          >
+            <option value="">Select room</option>
+
+            {rooms
+              .filter((room) =>
+                ["VACANT", "AVAILABLE"].includes(
+                  String(room.status || "").toUpperCase(),
+                ),
+              )
+              .map((room) => (
+                <option key={room.id} value={room.id}>
+                  Room {room.room_number} — Capacity: {room.capacity}
+                </option>
+              ))}
+          </select>
+
+          <label htmlFor="booking-check-in">Check-in Date</label>
+          <input
+            id="booking-check-in"
+            type="date"
+            value={checkIn}
+            onChange={(event) => setCheckIn(event.target.value)}
+            required
+            disabled={creatingBooking}
+          />
+
+          <label htmlFor="booking-check-out">Check-out Date</label>
+          <input
+            id="booking-check-out"
+            type="date"
+            value={checkOut}
+            min={checkIn || undefined}
+            onChange={(event) => setCheckOut(event.target.value)}
+            required
+            disabled={creatingBooking}
+          />
+
+          <label htmlFor="booking-guests">Number of Guests</label>
+          <input
+            id="booking-guests"
+            type="number"
+            min="1"
+            value={numberOfGuests}
+            onChange={(event) => setNumberOfGuests(event.target.value)}
+            required
+            disabled={creatingBooking}
+          />
+
+          {rooms.length === 0 && (
+            <p>No rooms have been loaded. Please try again.</p>
+          )}
+
+          {customers.length === 0 && !customersLoading && (
+            <p>No customers are available for booking.</p>
+          )}
+
+          <button type="submit" disabled={creatingBooking || customersLoading}>
+            {creatingBooking ? "Creating Booking..." : "Confirm Booking"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowBookingForm(false)}
+            disabled={creatingBooking}
+          >
+            Cancel
+          </button>
+        </form>
+      )}
+
+      {editMessage && <p className="success-message">{editMessage}</p>}
+
+      {editError && <p className="error-message">{editError}</p>}
+
+      {cancelError && <p className="error-message">{cancelError}</p>}
+
+      {editingBooking && (
+        <form className="booking-form" onSubmit={handleEditBooking}>
+          <h3>Edit Booking #{editingBooking.id}</h3>
+
+          <div className="booking-form-grid">
+            <div className="booking-field">
+              <label htmlFor="edit-room">Room</label>
+              <select
+                id="edit-room"
+                value={editingBooking.room}
+                onChange={(event) =>
+                  setEditingBooking({
+                    ...editingBooking,
+                    room: event.target.value,
+                  })
+                }
+                required
+              >
+                <option value="">Select room</option>
+                {rooms
+                  .filter(
+                    (room) =>
+                      ["VACANT", "AVAILABLE"].includes(
+                        String(room.status || "").toUpperCase(),
+                      ) || Number(room.id) === Number(editingBooking.room),
+                  )
+                  .map((room) => (
+                    <option key={room.id} value={room.id}>
+                      Room {room.room_number} — Capacity: {room.capacity}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div className="booking-field">
+              <label htmlFor="edit-check-in">Check-in Date</label>
+              <input
+                id="edit-check-in"
+                type="date"
+                value={editingBooking.check_in}
+                onChange={(event) =>
+                  setEditingBooking({
+                    ...editingBooking,
+                    check_in: event.target.value,
+                  })
+                }
+                required
+              />
+            </div>
+
+            <div className="booking-field">
+              <label htmlFor="edit-check-out">Check-out Date</label>
+              <input
+                id="edit-check-out"
+                type="date"
+                min={editingBooking.check_in}
+                value={editingBooking.check_out}
+                onChange={(event) =>
+                  setEditingBooking({
+                    ...editingBooking,
+                    check_out: event.target.value,
+                  })
+                }
+                required
+              />
+            </div>
+
+            <div className="booking-field">
+              <label htmlFor="edit-guests">Number of Guests</label>
+              <input
+                id="edit-guests"
+                type="number"
+                min="1"
+                value={editingBooking.number_of_guests}
+                onChange={(event) =>
+                  setEditingBooking({
+                    ...editingBooking,
+                    number_of_guests: event.target.value,
+                  })
+                }
+                required
+              />
+            </div>
+          </div>
+
+          {editError && <p className="error-message">{editError}</p>}
+
+          <div className="booking-form-actions">
+            <button
+              type="submit"
+              className="booking-submit-button"
+              disabled={savingEdit}
+            >
+              {savingEdit ? "Saving Changes..." : "Save Changes"}
+            </button>
+
+            <button
+              type="button"
+              className="booking-cancel-button"
+              onClick={() => setEditingBooking(null)}
+              disabled={savingEdit}
+            >
+              Close
+            </button>
+          </div>
+        </form>
+      )}
 
       {transferMessage && <p className="success-message">{transferMessage}</p>}
 
@@ -145,7 +597,44 @@ function Bookings({
                       {booking.payment_status?.replaceAll("_", " ") || "UNPAID"}
                     </span>
                   </td>
+
                   <td>{booking.status}</td>
+
+                  <td>
+                    {isStaff &&
+                      ["PENDING", "CONFIRMED"].includes(booking.status) && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(booking)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleCancelBooking(booking)}
+                            disabled={
+                              cancelling && cancellingBooking === booking.id
+                            }
+                          >
+                            {cancelling && cancellingBooking === booking.id
+                              ? "Cancelling..."
+                              : "Cancel Booking"}
+                          </button>
+                        </>
+                      )}
+
+                    {canTransfer(booking) && (
+                      <button
+                        type="button"
+                        onClick={() => openTransferForm(booking)}
+                      >
+                        Transfer Room
+                      </button>
+                    )}
+                  </td>
+
                   <td>
                     {canTransfer(booking) && (
                       <button
@@ -205,6 +694,53 @@ function Bookings({
             Cancel
           </button>
         </form>
+      )}
+
+      {bookingToConfirm && (
+        <div className="booking-modal-overlay">
+          <div
+            className="booking-confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-booking-title"
+          >
+            <div className="booking-modal-icon">!</div>
+
+            <h3 id="cancel-booking-title">Cancel Booking?</h3>
+
+            <p>
+              Are you sure you want to cancel booking #
+              <strong>{bookingToConfirm.id}</strong>?
+            </p>
+
+            <p className="booking-modal-note">
+              This booking will be marked as cancelled. Its record will remain
+              in the system.
+            </p>
+
+            {cancelError && <p className="error-message">{cancelError}</p>}
+
+            <div className="booking-modal-actions">
+              <button
+                type="button"
+                className="booking-modal-keep"
+                onClick={() => setBookingToConfirm(null)}
+                disabled={cancelling}
+              >
+                Keep Booking
+              </button>
+
+              <button
+                type="button"
+                className="booking-modal-confirm"
+                onClick={confirmCancelBooking}
+                disabled={cancelling}
+              >
+                {cancelling ? "Cancelling..." : "Confirm Cancellation"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

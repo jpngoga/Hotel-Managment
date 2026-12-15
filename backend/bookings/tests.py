@@ -108,6 +108,77 @@ class BookingAPITests(APITestCase):
         self.assertEqual(booking.status, Booking.BookingStatus.PENDING)
         self.assertGreater(booking.total_price, 0)
 
+    
+    def test_staff_can_create_booking_for_selected_customer(self):
+        User = get_user_model()
+
+        staff = User.objects.create_user(
+            username='staff1',
+            password='TestPassword123!',
+            is_staff=True,
+            role='ADMIN'
+        )
+
+        selected_customer = User.objects.create_user(
+            username='customer2',
+            password='TestPassword123!',
+            role='CUSTOMER'
+        )
+
+        self.client.force_authenticate(user=staff)
+
+        data = self.booking_data.copy()
+        data['customer'] = selected_customer.pk
+
+        response = self.client.post(
+            self.booking_url,
+            data,
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data
+        )
+
+        booking = Booking.objects.get()
+
+        self.assertEqual(booking.customer, selected_customer)
+        self.assertEqual(booking.room, self.room)
+
+    
+    def test_customer_cannot_create_booking_for_another_customer(self):
+        User = get_user_model()
+
+        another_customer = User.objects.create_user(
+            username='customer3',
+            password='TestPassword123!',
+            role='CUSTOMER'
+        )
+
+        self.client.force_authenticate(user=self.customer)
+
+        data = self.booking_data.copy()
+        data['customer'] = another_customer.pk
+
+        response = self.client.post(
+            self.booking_url,
+            data,
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data
+        )
+
+        booking = Booking.objects.get()
+
+        self.assertEqual(booking.customer, self.customer)
+
+    
     def test_unauthenticated_user_cannot_create_booking(self):
         response = self.client.post(
             self.booking_url,

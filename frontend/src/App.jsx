@@ -356,14 +356,17 @@ function App() {
   }, [user, selectedPage]);
 
   useEffect(() => {
-    if (user && selectedPage === "Customers") {
+    if (user?.is_staff && ["Customers", "Bookings"].includes(selectedPage)) {
       fetchCustomers();
     }
   }, [user, selectedPage]);
 
   // Automatically load rooms when Rooms page opens
   useEffect(() => {
-    if (user && ["Rooms", "Room Availability"].includes(selectedPage)) {
+    if (
+      user &&
+      ["Rooms", "Room Availability", "Bookings"].includes(selectedPage)
+    ) {
       fetchRooms();
     }
 
@@ -697,6 +700,10 @@ function App() {
         getRoomName={getRoomName}
         rooms={rooms}
         fetchBookings={fetchBookings}
+        customers={customers}
+        customersLoading={customersLoading}
+        customersError={customersError}
+        isStaff={user?.is_staff}
       />
     ),
     "Room Availability": (

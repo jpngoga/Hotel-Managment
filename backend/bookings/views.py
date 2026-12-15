@@ -97,26 +97,39 @@ class BookingListCreateView(generics.ListCreateAPIView):
             customer=user
         ).order_by('-created_at')
 
+    
     def perform_create(self, serializer):
+        user = self.request.user
+    
         room = serializer.validated_data['room']
         check_in = serializer.validated_data['check_in']
         check_out = serializer.validated_data['check_out']
 
         if check_in < timezone.localdate():
-            raise ValidationError(
-                "Check-in date cannot be in the past."
-            )
+           raise ValidationError(
+            "Check-in date cannot be in the past."
+        )
 
         if room.status in [
-            'DIRTY',
-            'CLEANING',
-            'OUT_OF_ORDER',
-            'MAINTENANCE'
+           'DIRTY',
+           'CLEANING',
+           'OUT_OF_ORDER',
+           'MAINTENANCE'
         ]:
-            raise ValidationError(
-                "This room is not currently available for booking."
-            )
+           raise ValidationError(
+            "This room is not currently available for booking."
+        )
 
+        if user.is_staff:
+            customer = serializer.validated_data.get('customer')
+    
+            if customer is None:
+                raise ValidationError(
+                    {"customer": "Please select a customer."}
+                )
+        else:
+            customer = user
+    
         with transaction.atomic():
             overlapping = Booking.objects.select_for_update().filter(
                 room=room,
@@ -127,20 +140,20 @@ class BookingListCreateView(generics.ListCreateAPIView):
                 check_in__lt=check_out,
                 check_out__gt=check_in
             )
-
+    
             if overlapping.exists():
                 raise ValidationError(
                     "This room is already booked for the selected dates."
                 )
-
+    
             total_price = calculate_booking_total(
                 room,
                 check_in,
                 check_out
             )
-
+    
             serializer.save(
-                customer=self.request.user,
+                customer=customer,
                 total_price=total_price
             )
 
