@@ -39,6 +39,10 @@ function Bookings({
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [bookingToConfirm, setBookingToConfirm] = useState(null);
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
+  const [lifecycleBookingId, setLifecycleBookingId] = useState(null);
+  const [lifecycleError, setLifecycleError] = useState("");
+  const [lifecycleMessage, setLifecycleMessage] = useState("");
 
   const handleCreateBooking = async (event) => {
     event.preventDefault();
@@ -230,6 +234,35 @@ function Bookings({
     }
   };
 
+  const handleLifecycleAction = async (booking, action) => {
+    setLifecycleError("");
+    setLifecycleMessage("");
+
+    setLifecycleLoading(true);
+    setLifecycleBookingId(booking.id);
+
+    const actionLabel = action === "check-in" ? "Check In" : "Check Out";
+
+    try {
+      const result = await apiRequest(`/bookings/${booking.id}/${action}/`, {
+        method: "POST",
+      });
+
+      setLifecycleMessage(
+        result.message || `${actionLabel} completed successfully.`,
+      );
+
+      if (fetchBookings) {
+        await fetchBookings();
+      }
+    } catch (error) {
+      setLifecycleError(error.message);
+    } finally {
+      setLifecycleLoading(false);
+      setLifecycleBookingId(null);
+    }
+  };
+
   const openTransferForm = (booking) => {
     setSelectedBooking(booking);
     setNewRoomId("");
@@ -324,6 +357,12 @@ function Bookings({
       {bookingMessage && <p className="success-message">{bookingMessage}</p>}
 
       {bookingError && <p className="error-message">{bookingError}</p>}
+
+      {lifecycleMessage && (
+        <p className="success-message">{lifecycleMessage}</p>
+      )}
+
+      {lifecycleError && <p className="error-message">{lifecycleError}</p>}
 
       {customersError && <p className="error-message">{customersError}</p>}
 
@@ -625,18 +664,39 @@ function Bookings({
                         </>
                       )}
 
-                    {canTransfer(booking) && (
+                    {isStaff && booking.status === "CONFIRMED" && (
                       <button
                         type="button"
-                        onClick={() => openTransferForm(booking)}
+                        onClick={() =>
+                          handleLifecycleAction(booking, "check-in")
+                        }
+                        disabled={
+                          lifecycleLoading && lifecycleBookingId === booking.id
+                        }
                       >
-                        Transfer Room
+                        {lifecycleLoading && lifecycleBookingId === booking.id
+                          ? "Checking In..."
+                          : "Check In"}
                       </button>
                     )}
-                  </td>
 
-                  <td>
-                    {canTransfer(booking) && (
+                    {isStaff && booking.status === "CHECKED_IN" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLifecycleAction(booking, "check-out")
+                        }
+                        disabled={
+                          lifecycleLoading && lifecycleBookingId === booking.id
+                        }
+                      >
+                        {lifecycleLoading && lifecycleBookingId === booking.id
+                          ? "Checking Out..."
+                          : "Check Out"}
+                      </button>
+                    )}
+
+                    {isStaff && canTransfer(booking) && (
                       <button
                         type="button"
                         onClick={() => openTransferForm(booking)}
