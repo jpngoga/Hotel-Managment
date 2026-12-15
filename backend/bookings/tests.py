@@ -88,7 +88,157 @@ class BookingAPITests(APITestCase):
             'check_out': self.today + timedelta(days=5),
             'number_of_guests': 2,
         }
+        User = get_user_model()
 
+        self.staff = User.objects.create_user(
+            username='staff_checkin',
+            password='TestPassword123!',
+            is_staff=True,
+            role='ADMIN'
+        )
+    def create_confirmed_booking(self):
+        return Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=self.today,
+            check_out=self.today + timedelta(days=3),
+            number_of_guests=2,
+            total_price=300,
+            status=Booking.BookingStatus.CONFIRMED
+        )
+    def test_staff_can_check_in_confirmed_booking(self):
+        booking = self.create_confirmed_booking()
+
+        url = reverse(
+            'booking-check-in',
+            args=[booking.pk]
+        )
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        booking.refresh_from_db()
+        self.room.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CHECKED_IN
+        )
+        self.assertIsNotNone(booking.checked_in_at)
+
+        self.assertEqual(
+            self.room.status,
+            Room.RoomStatus.OCCUPIED
+        )
+    def test_customer_cannot_check_in_booking(self):
+        booking = self.create_confirmed_booking()
+
+        url = reverse(
+            'booking-check-in',
+            args=[booking.pk]
+        )
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.post(url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+        booking.refresh_from_db()
+        self.room.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CONFIRMED
+        )
+        self.assertEqual(
+            self.room.status,
+            Room.RoomStatus.VACANT
+        )
+    def test_booking_cannot_be_checked_in_before_scheduled_date(self):
+        booking = self.create_confirmed_booking()
+
+        booking.check_in = self.today + timedelta(days=1)
+        booking.check_out = self.today + timedelta(days=4)
+        booking.save()
+
+        url = reverse(
+            'booking-check-in',
+            args=[booking.pk]
+        )
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+        booking.refresh_from_db()
+        self.room.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CONFIRMED
+        )
+        self.assertEqual(
+            self.room.status,
+            Room.RoomStatus.VACANT
+        )
+    def test_staff_can_check_out_checked_in_booking(self):
+        booking = self.create_confirmed_booking()
+        booking.status = Booking.BookingStatus.CHECKED_IN
+        booking.checked_in_at = timezone.now()
+        booking.save()
+        self.room.status = Room.RoomStatus.OCCUPIED
+        self.room.save()
+        url = reverse(
+            'booking-check-out',
+            args=[booking.pk]
+        )
+        self.client.force_authenticate(user=self.staff)
+        response = self.client.post(url)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+        booking.refresh_from_db()
+        self.room.refresh_from_db()
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.COMPLETED
+        )
+        self.assertIsNotNone(booking.checked_out_at)
+        self.assertEqual(
+            self.room.status,
+            Room.RoomStatus.DIRTY
+        )
+    def test_booking_cannot_be_checked_out_before_check_in(self):
+        booking = self.create_confirmed_booking()
+        url = reverse(
+            'booking-check-out',
+            args=[booking.pk]
+        )
+        self.client.force_authenticate(user=self.staff)
+        response = self.client.post(url)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+        booking.refresh_from_db()
+        self.room.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CONFIRMED
+        )
+        self.assertEqual(
+            self.room.status,
+            Room.RoomStatus.VACANT
+        )
     def test_authenticated_customer_can_create_booking(self):
         self.client.force_authenticate(user=self.customer)
 
@@ -107,8 +257,6 @@ class BookingAPITests(APITestCase):
         self.assertEqual(booking.room, self.room)
         self.assertEqual(booking.status, Booking.BookingStatus.PENDING)
         self.assertGreater(booking.total_price, 0)
-
-    
     def test_staff_can_create_booking_for_selected_customer(self):
         User = get_user_model()
 
@@ -146,8 +294,6 @@ class BookingAPITests(APITestCase):
 
         self.assertEqual(booking.customer, selected_customer)
         self.assertEqual(booking.room, self.room)
-
-    
     def test_customer_cannot_create_booking_for_another_customer(self):
         User = get_user_model()
 
@@ -177,8 +323,6 @@ class BookingAPITests(APITestCase):
         booking = Booking.objects.get()
 
         self.assertEqual(booking.customer, self.customer)
-
-    
     def test_unauthenticated_user_cannot_create_booking(self):
         response = self.client.post(
             self.booking_url,

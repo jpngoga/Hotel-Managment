@@ -5,6 +5,8 @@ from .views import (
     BookingListCreateView,
     BookingDetailView,
     RoomTransferCreateView,
+    BookingCheckInView,
+    BookingCheckOutView,
 )
 
 urlpatterns = [
@@ -16,5 +18,14 @@ urlpatterns = [
         name='booking-room-transfer'
     ),
 
+    path(
+        '<int:pk>/check-in/',
+        BookingCheckInView.as_view(),
+        name='booking-check-in'),
+    path(
+        '<int:pk>/check-out/',
+        BookingCheckOutView.as_view(),
+        name='booking-check-out'
+),
     path('<int:pk>/', BookingDetailView.as_view(), name='booking-detail'),
 ]

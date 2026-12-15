@@ -28,9 +28,11 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = (
             'id',
             'total_price',
+            'checked_in_at',
+            'checked_out_at',
             'created_at',
             'updated_at'
-    )
+        )
 
         extra_kwargs = {
             'customer': {'required': False}

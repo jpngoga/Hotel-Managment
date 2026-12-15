@@ -8,6 +8,7 @@ class Booking(models.Model):
     class BookingStatus(models.TextChoices):
         PENDING = 'PENDING', 'Pending'
         CONFIRMED = 'CONFIRMED', 'Confirmed'
+        CHECKED_IN = 'CHECKED_IN', 'Checked In'
         CANCELLED = 'CANCELLED', 'Cancelled'
         COMPLETED = 'COMPLETED', 'Completed'
 
@@ -37,6 +38,16 @@ class Booking(models.Model):
         max_length=20,
         choices=BookingStatus.choices,
         default=BookingStatus.PENDING
+    )
+
+    checked_in_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    checked_out_at = models.DateTimeField(
+        null=True,
+        blank=True
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

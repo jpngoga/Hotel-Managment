@@ -154,7 +154,8 @@ class BookingListCreateView(generics.ListCreateAPIView):
     
             serializer.save(
                 customer=customer,
-                total_price=total_price
+                total_price=total_price,
+                status=Booking.BookingStatus.PENDING
             )
 
 
@@ -177,6 +178,32 @@ class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
             )
 
         instance = self.get_object()
+
+        requested_status = serializer.validated_data.get('status')
+
+        if requested_status is not None:
+            if requested_status != Booking.BookingStatus.CANCELLED:
+                raise ValidationError(
+                    "Use the dedicated check-in or check-out action "
+                    "to change booking status."
+                )
+
+            if instance.status not in [
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED
+            ]:
+                raise ValidationError(
+                    "Only pending or confirmed bookings can be cancelled."
+                )
+
+        if instance.status in [
+            Booking.BookingStatus.CHECKED_IN,
+            Booking.BookingStatus.COMPLETED,
+            Booking.BookingStatus.CANCELLED
+        ]:
+            raise ValidationError(
+                "This booking can no longer be edited."
+            )
 
         room = serializer.validated_data.get(
             'room', instance.room
@@ -350,6 +377,138 @@ class RoomTransferCreateView(generics.GenericAPIView):
                 "from_room": old_room.room_number,
                 "to_room": new_room.room_number,
                 "new_total_price": str(booking.total_price)
+            },
+            status=status.HTTP_200_OK
+        )
+
+class BookingCheckInView(generics.GenericAPIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can check in guests."
+            )
+
+        with transaction.atomic():
+
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status != Booking.BookingStatus.CONFIRMED:
+                raise ValidationError(
+                    "Only confirmed bookings can be checked in."
+                )
+
+            today = timezone.localdate()
+
+            if today < booking.check_in:
+                raise ValidationError(
+                    "The scheduled check-in date has not arrived."
+                )
+
+            if today >= booking.check_out:
+                raise ValidationError(
+                    "This booking has already passed its checkout date."
+                )
+
+            room = Room.objects.select_for_update().get(
+                pk=booking.room_id
+            )
+
+            unavailable_statuses = [
+                Room.RoomStatus.OCCUPIED,
+                Room.RoomStatus.DIRTY,
+                Room.RoomStatus.CLEANING,
+                Room.RoomStatus.OUT_OF_ORDER,
+                Room.RoomStatus.MAINTENANCE
+            ]
+
+            if room.status in unavailable_statuses:
+                raise ValidationError(
+                    "The room is not operationally available for check-in."
+                )
+
+            booking.status = Booking.BookingStatus.CHECKED_IN
+            booking.checked_in_at = timezone.now()
+
+            room.status = Room.RoomStatus.OCCUPIED
+
+            booking.save(update_fields=[
+                'status',
+                'checked_in_at',
+                'updated_at'
+            ])
+
+            room.save(update_fields=['status'])
+
+        return Response(
+            {
+                "message": "Guest checked in successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+                "checked_in_at": booking.checked_in_at
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+class BookingCheckOutView(generics.GenericAPIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can check out guests."
+            )
+
+        with transaction.atomic():
+
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status != Booking.BookingStatus.CHECKED_IN:
+                raise ValidationError(
+                    "Only checked-in bookings can be checked out."
+                )
+
+            room = Room.objects.select_for_update().get(
+                pk=booking.room_id
+            )
+
+            if room.status != Room.RoomStatus.OCCUPIED:
+                raise ValidationError(
+                    "The room is not marked as occupied."
+                )
+
+            booking.status = Booking.BookingStatus.COMPLETED
+            booking.checked_out_at = timezone.now()
+
+            room.status = Room.RoomStatus.DIRTY
+
+            booking.save(update_fields=[
+                'status',
+                'checked_out_at',
+                'updated_at'
+            ])
+
+            room.save(update_fields=['status'])
+
+        return Response(
+            {
+                "message": "Guest checked out successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+                "checked_out_at": booking.checked_out_at,
+                "room_status": room.status
             },
             status=status.HTTP_200_OK
         )
