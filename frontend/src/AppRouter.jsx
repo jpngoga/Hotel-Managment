@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import Rooms from "./pages/public/Rooms";
+import RoomDetails from "./pages/public/RoomDetails";
 
 import App from "./App";
 import Login from "./Login";
@@ -61,6 +63,9 @@ function AppRouter() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<Register />} />
+
+      <Route path="/rooms" element={<Rooms />} />
+      <Route path="/rooms/:id" element={<RoomDetails />} />
 
       <Route
         path="/staff/*"

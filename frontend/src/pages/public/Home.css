@@ -504,3 +504,124 @@
     height: 240px;
   }
 }
+
+
+/* GrandStay - Featured Room Gallery */
+
+.home-room-gallery {
+  padding: 95px 8%;
+  background: linear-gradient(135deg, #f8f3e9, #eee3d0);
+}
+
+.home-room-gallery .section-heading {
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.home-room-gallery .section-heading p {
+  color: #796a57;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.room-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.room-gallery-card {
+  overflow: hidden;
+  border: 1px solid #e2d1b5;
+  border-radius: 12px;
+  background: #fffaf2;
+  box-shadow: 0 10px 30px rgba(75, 53, 29, 0.08);
+  text-decoration: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.room-gallery-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 38px rgba(75, 53, 29, 0.16);
+}
+
+.room-gallery-image {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+}
+
+.room-gallery-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.room-gallery-card:hover .room-gallery-image img {
+  transform: scale(1.07);
+}
+
+.room-gallery-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #f0d79e;
+  background: rgba(33, 23, 15, 0.45);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.room-gallery-card:hover .room-gallery-overlay {
+  opacity: 1;
+}
+
+.room-gallery-content {
+  padding: 20px 22px;
+}
+
+.room-gallery-content h3 {
+  margin: 0 0 8px;
+  color: #382719;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.room-gallery-content span {
+  color: #aa803d;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.room-gallery-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 45px;
+}
+
+@media (max-width: 900px) {
+  .room-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-room-gallery {
+    padding: 65px 20px;
+  }
+
+  .room-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .room-gallery-image {
+    height: 240px;
+  }
+}

@@ -2,6 +2,12 @@ import { Link } from "react-router-dom";
 import bedroomPhoto from "../../assets/optimized/Bedroom2.jpg";
 import poolPhoto from "../../assets/optimized/Pools2.jpg";
 import restaurantPhoto from "../../assets/optimized/Resto1.jpg";
+import roomPhoto2 from "../../assets/optimized/Bedroom2-room.jpg";
+import roomPhoto3 from "../../assets/optimized/Bedroom3-room.jpg";
+import roomPhoto4 from "../../assets/optimized/Bedroom4-room.jpg";
+import roomPhoto5 from "../../assets/optimized/Bedroom5-room.jpg";
+import roomPhoto6 from "../../assets/optimized/Bedroom6-room.jpg";
+import roomPhoto7 from "../../assets/optimized/Bedroom7-room.jpg";
 
 import {
   BedDouble,
@@ -42,6 +48,14 @@ function Home() {
       image: restaurantPhoto,
       label: "DINING",
     },
+  ];
+  const roomGallery = [
+    { title: "Room Collection 01", image: roomPhoto2 },
+    { title: "Room Collection 02", image: roomPhoto3 },
+    { title: "Room Collection 03", image: roomPhoto4 },
+    { title: "Room Collection 04", image: roomPhoto5 },
+    { title: "Room Collection 05", image: roomPhoto6 },
+    { title: "Room Collection 06", image: roomPhoto7 },
   ];
   return (
     <div className="home-page">
@@ -151,6 +165,43 @@ function Home() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Featured Room Gallery */}
+      <section className="home-room-gallery">
+        <div className="section-heading">
+          <span className="section-label">OUR ACCOMMODATION</span>
+          <h2>Discover Our Elegant Rooms</h2>
+          <p>
+            Explore our thoughtfully designed rooms, where comfort,
+            sophistication, and relaxation come together.
+          </p>
+        </div>
+
+        <div className="room-gallery-grid">
+          {roomGallery.map((room) => (
+            <Link to="/rooms" className="room-gallery-card" key={room.title}>
+              <div className="room-gallery-image">
+                <img src={room.image} alt={room.title} loading="lazy" />
+                <div className="room-gallery-overlay">
+                  <span>Explore Room</span>
+                  <ArrowRight size={18} />
+                </div>
+              </div>
+
+              <div className="room-gallery-content">
+                <h3>{room.title}</h3>
+                <span>Discover GrandStay Comfort</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="room-gallery-action">
+          <Link to="/rooms" className="primary-button">
+            Explore All Rooms <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 
