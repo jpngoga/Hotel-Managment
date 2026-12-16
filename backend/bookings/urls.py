@@ -7,6 +7,7 @@ from .views import (
     RoomTransferCreateView,
     BookingCheckInView,
     BookingCheckOutView,
+    BookingCancellationView,
 )
 
 urlpatterns = [
@@ -21,11 +22,17 @@ urlpatterns = [
     path(
         '<int:pk>/check-in/',
         BookingCheckInView.as_view(),
-        name='booking-check-in'),
+        name='booking-check-in'
+    ),
     path(
         '<int:pk>/check-out/',
         BookingCheckOutView.as_view(),
         name='booking-check-out'
-),
+    ),
+    path(
+        '<int:pk>/cancel/',
+        BookingCancellationView.as_view(),
+        name='booking-cancel'
+    ),
     path('<int:pk>/', BookingDetailView.as_view(), name='booking-detail'),
 ]

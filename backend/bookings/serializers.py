@@ -28,6 +28,7 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = (
             'id',
             'total_price',
+            'source',
             'checked_in_at',
             'checked_out_at',
             'created_at',

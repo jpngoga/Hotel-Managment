@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from rooms.models import Room
-from .models import Booking
+from .models import Booking, BookingCancellation
 from .serializers import BookingSerializer
 
 
@@ -31,7 +31,7 @@ class BookingSerializerTests(TestCase):
             'check_out': self.today + timedelta(days=5),
             'number_of_guests': 2,
         }
-    
+
     def test_valid_booking_data_is_accepted(self):
         serializer = BookingSerializer(data=self.valid_data)
 
@@ -158,36 +158,59 @@ class BookingAPITests(APITestCase):
             self.room.status,
             Room.RoomStatus.VACANT
         )
-    def test_booking_cannot_be_checked_in_before_scheduled_date(self):
+
+
+    def test_booking_can_be_checked_in_early_with_additional_charge(self):
+
         booking = self.create_confirmed_booking()
 
-        booking.check_in = self.today + timedelta(days=1)
-        booking.check_out = self.today + timedelta(days=4)
+        booking.check_in = self.today + timedelta(days=2)
+        booking.check_out = self.today + timedelta(days=5)
+        booking.total_price = 300
         booking.save()
 
         url = reverse(
             'booking-check-in',
             args=[booking.pk]
         )
+
         self.client.force_authenticate(user=self.staff)
 
         response = self.client.post(url)
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST
+            status.HTTP_200_OK
         )
+
         booking.refresh_from_db()
         self.room.refresh_from_db()
 
         self.assertEqual(
             booking.status,
-            Booking.BookingStatus.CONFIRMED
+            Booking.BookingStatus.CHECKED_IN
         )
+
+        self.assertEqual(
+            booking.check_in,
+            self.today
+        )
+
+        self.assertEqual(
+            response.data['additional_nights'],
+            2
+        )
+
+        self.assertEqual(
+            booking.total_price,
+            500
+        )
+
         self.assertEqual(
             self.room.status,
-            Room.RoomStatus.VACANT
+            Room.RoomStatus.OCCUPIED
         )
+
     def test_staff_can_check_out_checked_in_booking(self):
         booking = self.create_confirmed_booking()
         booking.status = Booking.BookingStatus.CHECKED_IN
@@ -332,4 +355,265 @@ class BookingAPITests(APITestCase):
         self.assertEqual(
             response.status_code,
             status.HTTP_401_UNAUTHORIZED
+        )
+
+    def test_staff_can_cancel_confirmed_booking_with_reason(self):
+        booking = self.create_confirmed_booking()
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(
+            reverse('booking-cancel', args=[booking.pk]),
+            {
+                'reason': 'Guest changed travel plans.'
+            },
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+            response.data
+        )
+
+        booking.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CANCELLED
+        )
+
+        cancellation = BookingCancellation.objects.get(
+            booking=booking
+        )
+
+        self.assertEqual(
+            cancellation.reason,
+            'Guest changed travel plans.'
+        )
+
+        self.assertEqual(
+            cancellation.cancelled_by,
+            self.staff
+        )
+
+    def test_staff_can_cancel_pending_booking(self):
+        booking = Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=self.today + timedelta(days=3),
+            check_out=self.today + timedelta(days=5),
+            number_of_guests=2,
+            total_price=200,
+            status=Booking.BookingStatus.PENDING
+        )
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(
+            reverse('booking-cancel', args=[booking.pk]),
+            {'reason': 'Duplicate reservation.'},
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK
+        )
+
+        booking.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CANCELLED
+        )
+
+    def test_customer_cannot_cancel_booking(self):
+        booking = self.create_confirmed_booking()
+
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.post(
+            reverse('booking-cancel', args=[booking.pk]),
+            {'reason': 'Customer cancellation.'},
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+
+        self.assertEqual(
+            BookingCancellation.objects.count(),
+            0
+        )
+
+    def test_cancellation_requires_a_reason(self):
+        booking = self.create_confirmed_booking()
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(
+            reverse('booking-cancel', args=[booking.pk]),
+            {'reason': '   '},
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+        self.assertEqual(
+            BookingCancellation.objects.count(),
+            0
+        )
+
+    def test_checked_in_booking_cannot_be_cancelled(self):
+        booking = self.create_confirmed_booking()
+
+        booking.status = Booking.BookingStatus.CHECKED_IN
+        booking.save()
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.post(
+            reverse('booking-cancel', args=[booking.pk]),
+            {'reason': 'Attempted cancellation.'},
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+        self.assertEqual(
+            BookingCancellation.objects.count(),
+            0
+        )
+
+    def test_generic_update_cannot_cancel_booking(self):
+        booking = self.create_confirmed_booking()
+
+        self.client.force_authenticate(user=self.staff)
+
+        response = self.client.patch(
+            reverse('booking-detail', args=[booking.pk]),
+            {'status': Booking.BookingStatus.CANCELLED},
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+        booking.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CONFIRMED
+        )
+
+        self.assertEqual(
+            BookingCancellation.objects.count(),
+            0
+        )
+
+    def test_staff_can_create_walk_in_booking(self):
+        self.client.force_authenticate(user=self.staff)
+
+        data = self.booking_data.copy()
+        data['customer'] = self.customer.pk
+        data['source'] = Booking.BookingSource.WALK_IN
+
+        response = self.client.post(
+            self.booking_url,
+            data,
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data
+        )
+
+        booking = Booking.objects.get()
+
+        self.assertEqual(
+            booking.source,
+            Booking.BookingSource.WALK_IN
+        )
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CONFIRMED
+        )
+
+        self.assertEqual(booking.customer, self.customer)
+        self.assertEqual(booking.room, self.room)
+
+    def test_customer_cannot_create_walk_in_booking(self):
+        self.client.force_authenticate(user=self.customer)
+
+        data = self.booking_data.copy()
+        data['source'] = Booking.BookingSource.WALK_IN
+
+        response = self.client.post(
+            self.booking_url,
+            data,
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data
+        )
+
+        booking = Booking.objects.get()
+
+        self.assertEqual(
+            booking.source,
+            Booking.BookingSource.ONLINE
+        )
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.PENDING
+        )
+
+        self.assertEqual(booking.customer, self.customer)
+
+    def test_staff_booking_defaults_to_staff_source(self):
+        self.client.force_authenticate(user=self.staff)
+
+        data = self.booking_data.copy()
+        data['customer'] = self.customer.pk
+
+        response = self.client.post(
+            self.booking_url,
+            data,
+            format='json'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data
+        )
+
+        booking = Booking.objects.get()
+
+        self.assertEqual(
+            booking.source,
+            Booking.BookingSource.STAFF
+        )
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.PENDING
         )

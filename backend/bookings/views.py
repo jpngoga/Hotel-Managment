@@ -12,8 +12,9 @@ from rest_framework.response import Response
 
 from rooms.models import Room, RoomPricingPlan
 
-from .models import Booking, RoomTransfer
+from .models import Booking, RoomTransfer, BookingCancellation
 from .serializers import BookingSerializer
+
 
 
 def calculate_booking_total(room, check_in, check_out):
@@ -81,8 +82,6 @@ def calculate_booking_total(room, check_in, check_out):
         current_date += timezone.timedelta(days=1)
 
     return total
-
-
 class BookingListCreateView(generics.ListCreateAPIView):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -91,45 +90,57 @@ class BookingListCreateView(generics.ListCreateAPIView):
         user = self.request.user
 
         if user.is_staff:
-            return Booking.objects.all().order_by('-created_at')
+            return Booking.objects.all()
 
-        return Booking.objects.filter(
-            customer=user
-        ).order_by('-created_at')
+        return Booking.objects.filter(customer=user)
 
-    
     def perform_create(self, serializer):
         user = self.request.user
-    
+
         room = serializer.validated_data['room']
         check_in = serializer.validated_data['check_in']
         check_out = serializer.validated_data['check_out']
 
         if check_in < timezone.localdate():
-           raise ValidationError(
-            "Check-in date cannot be in the past."
-        )
+            raise ValidationError(
+                "Check-in date cannot be in the past."
+            )
 
         if room.status in [
-           'DIRTY',
-           'CLEANING',
-           'OUT_OF_ORDER',
-           'MAINTENANCE'
+            'DIRTY',
+            'CLEANING',
+            'OUT_OF_ORDER',
+            'MAINTENANCE'
         ]:
-           raise ValidationError(
-            "This room is not currently available for booking."
-        )
+            raise ValidationError(
+                "This room is not currently available for booking."
+            )
 
         if user.is_staff:
             customer = serializer.validated_data.get('customer')
-    
+
             if customer is None:
                 raise ValidationError(
                     {"customer": "Please select a customer."}
                 )
+
+            requested_source = self.request.data.get('source')
+
+            if requested_source not in (None, 'STAFF', 'WALK_IN'):
+                raise ValidationError(
+                    {"source": "Staff bookings must use STAFF or WALK_IN."}
+                )
+
+            booking_source = (
+                Booking.BookingSource.WALK_IN
+                if requested_source == 'WALK_IN'
+                else Booking.BookingSource.STAFF
+            )
+
         else:
             customer = user
-    
+            booking_source = Booking.BookingSource.ONLINE
+
         with transaction.atomic():
             overlapping = Booking.objects.select_for_update().filter(
                 room=room,
@@ -140,25 +151,28 @@ class BookingListCreateView(generics.ListCreateAPIView):
                 check_in__lt=check_out,
                 check_out__gt=check_in
             )
-    
+
             if overlapping.exists():
                 raise ValidationError(
                     "This room is already booked for the selected dates."
                 )
-    
+
             total_price = calculate_booking_total(
                 room,
                 check_in,
                 check_out
             )
-    
+
             serializer.save(
                 customer=customer,
                 total_price=total_price,
-                status=Booking.BookingStatus.PENDING
+                status=(
+                    Booking.BookingStatus.CONFIRMED
+                    if booking_source == Booking.BookingSource.WALK_IN
+                    else Booking.BookingStatus.PENDING
+                ),
+                source=booking_source
             )
-
-
 class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated]
@@ -182,6 +196,9 @@ class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
         requested_status = serializer.validated_data.get('status')
 
         if requested_status is not None:
+            raise ValidationError(
+            "Use the dedicated booking action to change booking status."
+            )
             if requested_status != Booking.BookingStatus.CANCELLED:
                 raise ValidationError(
                     "Use the dedicated check-in or check-out action "
@@ -381,8 +398,6 @@ class RoomTransferCreateView(generics.GenericAPIView):
             status=status.HTTP_200_OK
         )
 
-class BookingCheckInView(generics.GenericAPIView):
-
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
@@ -456,6 +471,120 @@ class BookingCheckInView(generics.GenericAPIView):
             status=status.HTTP_200_OK
         )
 
+class BookingCheckInView(generics.GenericAPIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can check in guests."
+            )
+
+        with transaction.atomic():
+
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status != Booking.BookingStatus.CONFIRMED:
+                raise ValidationError(
+                    "Only confirmed bookings can be checked in."
+                )
+
+            today = timezone.localdate()
+            previous_check_in = booking.check_in
+            previous_total = booking.total_price
+
+            if today >= booking.check_out:
+                raise ValidationError(
+                    "This booking has already passed its checkout date."
+                )
+
+            early_check_in = today < previous_check_in
+            additional_nights = 0
+            additional_charge = Decimal('0.00')
+
+            room = Room.objects.select_for_update().get(
+                pk=booking.room_id
+            )
+
+            unavailable_statuses = [
+                Room.RoomStatus.OCCUPIED,
+                Room.RoomStatus.DIRTY,
+                Room.RoomStatus.CLEANING,
+                Room.RoomStatus.OUT_OF_ORDER,
+                Room.RoomStatus.MAINTENANCE
+            ]
+
+            if room.status in unavailable_statuses:
+                raise ValidationError(
+                    "The room is not operationally available for check-in."
+                )
+
+            if early_check_in:
+
+                overlapping = Booking.objects.select_for_update().filter(
+                    room=room,
+                    status__in=[
+                        Booking.BookingStatus.PENDING,
+                        Booking.BookingStatus.CONFIRMED
+                    ],
+                    check_in__lt=previous_check_in,
+                    check_out__gt=today
+                ).exclude(pk=booking.pk)
+
+                if overlapping.exists():
+                    raise ValidationError(
+                        "The room is already booked during the requested early check-in period."
+                    )
+
+                additional_nights = (previous_check_in - today).days
+
+                new_total = calculate_booking_total(
+                    room,
+                    today,
+                    booking.check_out
+                )
+
+                additional_charge = new_total - previous_total
+
+                booking.check_in = today
+                booking.total_price = new_total
+
+            booking.status = Booking.BookingStatus.CHECKED_IN
+            booking.checked_in_at = timezone.now()
+
+            room.status = Room.RoomStatus.OCCUPIED
+
+            booking.save(update_fields=[
+                'check_in',
+                'total_price',
+                'status',
+                'checked_in_at',
+                'updated_at'
+            ])
+
+            room.save(update_fields=['status'])
+
+        return Response(
+            {
+                "message": "Guest checked in successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+                "checked_in_at": booking.checked_in_at,
+                "early_check_in": early_check_in,
+                "previous_check_in": previous_check_in,
+                "new_check_in": booking.check_in,
+                "additional_nights": additional_nights,
+                "additional_charge": str(additional_charge),
+                "new_total_price": str(booking.total_price)
+            },
+            status=status.HTTP_200_OK
+        )
+
 
 class BookingCheckOutView(generics.GenericAPIView):
 
@@ -509,6 +638,119 @@ class BookingCheckOutView(generics.GenericAPIView):
                 "status": booking.status,
                 "checked_out_at": booking.checked_out_at,
                 "room_status": room.status
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+
+class BookingCancellationView(generics.GenericAPIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can cancel bookings."
+            )
+
+        reason = request.data.get('reason')
+
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValidationError(
+                {"reason": "A cancellation reason is required."}
+            )
+
+        with transaction.atomic():
+
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status not in [
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED
+            ]:
+                raise ValidationError(
+                    "Only pending or confirmed bookings can be cancelled."
+                )
+
+            cancellation = BookingCancellation.objects.create(
+                booking=booking,
+                reason=reason.strip(),
+                cancelled_by=request.user
+            )
+
+            booking.status = Booking.BookingStatus.CANCELLED
+
+            booking.save(update_fields=[
+                'status',
+                'updated_at'
+            ])
+
+        return Response(
+            {
+                "message": "Booking cancelled successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+                "cancellation": {
+                    "id": cancellation.id,
+                    "reason": cancellation.reason,
+                    "cancelled_by": request.user.username,
+                    "cancelled_at": cancellation.cancelled_at
+                }
+            },
+            status=status.HTTP_200_OK
+        )
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                "Only staff members can cancel bookings."
+            )
+
+        reason = request.data.get('reason', '').strip()
+
+        if not reason:
+            raise ValidationError({
+                "reason": "A cancellation reason is required."
+            })
+
+        with transaction.atomic():
+            booking = get_object_or_404(
+                Booking.objects.select_for_update(),
+                pk=pk
+            )
+
+            if booking.status not in [
+                Booking.BookingStatus.PENDING,
+                Booking.BookingStatus.CONFIRMED
+            ]:
+                raise ValidationError(
+                    "Only pending or confirmed bookings can be cancelled."
+                )
+
+            cancellation = BookingCancellation.objects.create(
+                booking=booking,
+                reason=reason,
+                cancelled_by=request.user
+            )
+
+            booking.status = Booking.BookingStatus.CANCELLED
+            booking.save(update_fields=['status', 'updated_at'])
+
+        return Response(
+            {
+                "message": "Booking cancelled successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+                "reason": cancellation.reason,
+                "cancelled_by": request.user.username,
+                "cancelled_at": cancellation.cancelled_at
             },
             status=status.HTTP_200_OK
         )

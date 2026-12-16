@@ -40,6 +40,18 @@ class Booking(models.Model):
         default=BookingStatus.PENDING
     )
 
+    class BookingSource(models.TextChoices):
+        ONLINE = 'ONLINE', 'Online'
+        STAFF = 'STAFF', 'Staff'
+        WALK_IN = 'WALK_IN', 'Walk-in'
+
+    source = models.CharField(
+        max_length=20,
+        choices=BookingSource.choices,
+        default=BookingSource.ONLINE
+    )
+
+
     checked_in_at = models.DateTimeField(
         null=True,
         blank=True
@@ -95,3 +107,25 @@ class RoomTransfer(models.Model):
             f"Room {self.from_room.room_number} to "
             f"Room {self.to_room.room_number}"
         )
+
+class BookingCancellation(models.Model):
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        related_name='cancellations'
+    )
+    reason = models.TextField()
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='booking_cancellations'
+    )
+    cancelled_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-cancelled_at']
+
+    def __str__(self):
+        return f"Cancellation for Booking {self.booking_id}"

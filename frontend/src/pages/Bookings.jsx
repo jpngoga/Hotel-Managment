@@ -38,11 +38,14 @@ function Bookings({
   const [cancellingBooking, setCancellingBooking] = useState(null);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
+  const [cancellationReason, setCancellationReason] = useState("");
   const [bookingToConfirm, setBookingToConfirm] = useState(null);
   const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [lifecycleBookingId, setLifecycleBookingId] = useState(null);
   const [lifecycleError, setLifecycleError] = useState("");
   const [lifecycleMessage, setLifecycleMessage] = useState("");
+  const [bookingSearch, setBookingSearch] = useState("");
+  const [bookingStatusFilter, setBookingStatusFilter] = useState("ALL");
 
   const handleCreateBooking = async (event) => {
     event.preventDefault();
@@ -207,6 +210,11 @@ function Bookings({
   const confirmCancelBooking = async () => {
     if (!bookingToConfirm) return;
 
+    if (!cancellationReason.trim()) {
+      setCancelError("Please provide a cancellation reason.");
+      return;
+    }
+
     const booking = bookingToConfirm;
 
     setCancellingBooking(booking.id);
@@ -214,14 +222,15 @@ function Bookings({
     setCancelError("");
 
     try {
-      await apiRequest(`/bookings/${booking.id}/`, {
-        method: "PATCH",
+      await apiRequest(`/bookings/${booking.id}/cancel/`, {
+        method: "POST",
         body: JSON.stringify({
-          status: "CANCELLED",
+          reason: cancellationReason.trim(),
         }),
       });
 
       setBookingToConfirm(null);
+      setCancellationReason("");
 
       if (fetchBookings) {
         await fetchBookings();
@@ -316,6 +325,34 @@ function Bookings({
   const canTransfer = (booking) =>
     ["PENDING", "CONFIRMED"].includes(booking.status);
 
+  const totalBookings = bookings.length;
+
+  const filteredBookings = bookings.filter((booking) => {
+    const search = bookingSearch.toLowerCase();
+
+    const matchesSearch =
+      String(booking.id).includes(search) ||
+      getCustomerName(booking).toLowerCase().includes(search) ||
+      getRoomName(booking).toLowerCase().includes(search);
+
+    const matchesStatus =
+      bookingStatusFilter === "ALL" || booking.status === bookingStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const pendingBookings = bookings.filter(
+    (booking) => booking.status === "PENDING",
+  ).length;
+
+  const confirmedBookings = bookings.filter(
+    (booking) => booking.status === "CONFIRMED",
+  ).length;
+
+  const checkedInBookings = bookings.filter(
+    (booking) => booking.status === "CHECKED_IN",
+  ).length;
+
   const currentRoomId =
     typeof selectedBooking?.room === "object"
       ? selectedBooking.room?.id
@@ -339,7 +376,27 @@ function Bookings({
           <p>View and manage hotel reservations.</p>
         </div>
       </div>
+      <div className="booking-summary-grid">
+        <div className="booking-summary-card">
+          <span>Total Bookings</span>
+          <h3>{totalBookings}</h3>
+        </div>
 
+        <div className="booking-summary-card">
+          <span>Pending</span>
+          <h3>{pendingBookings}</h3>
+        </div>
+
+        <div className="booking-summary-card">
+          <span>Confirmed</span>
+          <h3>{confirmedBookings}</h3>
+        </div>
+
+        <div className="booking-summary-card">
+          <span>Checked In</span>
+          <h3>{checkedInBookings}</h3>
+        </div>
+      </div>
       {isStaff && (
         <button
           type="button"
@@ -590,8 +647,42 @@ function Bookings({
 
       {transferError && <p className="error-message">{transferError}</p>}
 
-      {bookings.length === 0 ? (
-        <p>No bookings found.</p>
+      <div className="booking-filters">
+        <input
+          type="text"
+          placeholder="Search booking ID, customer or room..."
+          value={bookingSearch}
+          onChange={(event) => setBookingSearch(event.target.value)}
+        />
+
+        <select
+          value={bookingStatusFilter}
+          onChange={(event) => setBookingStatusFilter(event.target.value)}
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="CHECKED_IN">Checked In</option>
+          <option value="CHECKED_OUT">Checked Out</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+
+        <button
+          type="button"
+          onClick={() => {
+            setBookingSearch("");
+            setBookingStatusFilter("ALL");
+          }}
+        >
+          Clear Filters
+        </button>
+      </div>
+      {filteredBookings.length === 0 ? (
+        <p>
+          {bookings.length === 0
+            ? "No bookings found."
+            : "No bookings match your search or filters."}
+        </p>
       ) : (
         <div className="table-container">
           <table>
@@ -613,7 +704,7 @@ function Bookings({
             </thead>
 
             <tbody>
-              {bookings.map((booking) => (
+              {filteredBookings.map((booking) => (
                 <tr key={booking.id}>
                   <td>#{booking.id}</td>
                   <td>{getCustomerName(booking)}</td>
@@ -637,7 +728,13 @@ function Bookings({
                     </span>
                   </td>
 
-                  <td>{booking.status}</td>
+                  <td>
+                    <span
+                      className={`booking-status-badge ${booking.status?.toLowerCase()}`}
+                    >
+                      {booking.status?.replaceAll("_", " ")}
+                    </span>
+                  </td>
 
                   <td>
                     {isStaff &&
@@ -645,6 +742,7 @@ function Bookings({
                         <>
                           <button
                             type="button"
+                            className="booking-action-button"
                             onClick={() => openEditForm(booking)}
                           >
                             Edit
@@ -652,6 +750,7 @@ function Bookings({
 
                           <button
                             type="button"
+                            className="booking-action-button"
                             onClick={() => handleCancelBooking(booking)}
                             disabled={
                               cancelling && cancellingBooking === booking.id
@@ -667,6 +766,7 @@ function Bookings({
                     {isStaff && booking.status === "CONFIRMED" && (
                       <button
                         type="button"
+                        className="booking-action-button"
                         onClick={() =>
                           handleLifecycleAction(booking, "check-in")
                         }
@@ -683,6 +783,7 @@ function Bookings({
                     {isStaff && booking.status === "CHECKED_IN" && (
                       <button
                         type="button"
+                        className="booking-action-button"
                         onClick={() =>
                           handleLifecycleAction(booking, "check-out")
                         }
@@ -699,6 +800,7 @@ function Bookings({
                     {isStaff && canTransfer(booking) && (
                       <button
                         type="button"
+                        className="booking-action-button"
                         onClick={() => openTransferForm(booking)}
                       >
                         Transfer Room
@@ -777,6 +879,20 @@ function Bookings({
               This booking will be marked as cancelled. Its record will remain
               in the system.
             </p>
+            <div className="booking-cancellation-reason">
+              <label htmlFor="cancellation-reason">
+                Reason for cancellation
+              </label>
+
+              <textarea
+                id="cancellation-reason"
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+                placeholder="Enter the reason for cancelling this booking..."
+                rows={3}
+                required
+              />
+            </div>
 
             {cancelError && <p className="error-message">{cancelError}</p>}
 
@@ -784,7 +900,11 @@ function Bookings({
               <button
                 type="button"
                 className="booking-modal-keep"
-                onClick={() => setBookingToConfirm(null)}
+                onClick={() => {
+                  setBookingToConfirm(null);
+                  setCancellationReason("");
+                  setCancelError("");
+                }}
                 disabled={cancelling}
               >
                 Keep Booking
