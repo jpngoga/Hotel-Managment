@@ -1,9 +1,6 @@
-
 from rest_framework import serializers
 
 from .models import Payment
-
-
 class PaymentSerializer(serializers.ModelSerializer):
 
     booking_id = serializers.IntegerField(
@@ -54,3 +51,8 @@ class PaymentSerializer(serializers.ModelSerializer):
             )
 
         return value
+class PaymentRejectionRequestSerializer(serializers.Serializer):
+    rejection_reason = serializers.CharField(
+        required=True,
+        allow_blank=False
+    )

@@ -1,19 +1,32 @@
-
 from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 
-from rest_framework import generics, status
+from rest_framework import generics, status, serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError, PermissionDenied
 from rest_framework.response import Response
 
+from drf_spectacular.utils import (
+    extend_schema,
+    inline_serializer,
+    OpenApiResponse,
+)
+
 from rooms.models import Room, RoomPricingPlan
 
 from .models import Booking, RoomTransfer, BookingCancellation
-from .serializers import BookingSerializer
+from .serializers import (
+    BookingSerializer,
+    RoomTransferRequestSerializer,
+    RoomTransferResponseSerializer,
+    BookingCheckInResponseSerializer,
+    BookingCheckOutResponseSerializer,
+    BookingCancellationRequestSerializer,
+    BookingCancellationResponseSerializer,
+)
 
 
 
@@ -290,7 +303,32 @@ class BookingDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class RoomTransferCreateView(generics.GenericAPIView):
+    serializer_class = RoomTransferRequestSerializer
     permission_classes = [IsAuthenticated]
+
+
+    @extend_schema(
+        summary="Transfer booking to another room",
+        description=(
+            "Transfers an existing booking to another room. "
+            "Only authenticated staff members can perform this action. "
+            "The destination room must be operationally available "
+            "and have sufficient capacity."
+        ),
+        request=RoomTransferRequestSerializer,
+        responses={
+            200: RoomTransferResponseSerializer,
+            400: OpenApiResponse(
+                description="Invalid transfer request or unavailable room."
+            ),
+            403: OpenApiResponse(
+                description="Only staff members can transfer rooms."
+            ),
+            404: OpenApiResponse(
+                description="Booking or destination room not found."
+            ),
+        },
+    )
 
     def post(self, request, pk):
         if not request.user.is_staff:
@@ -398,82 +436,31 @@ class RoomTransferCreateView(generics.GenericAPIView):
             status=status.HTTP_200_OK
         )
 
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request, pk):
-
-        if not request.user.is_staff:
-            raise PermissionDenied(
-                "Only staff members can check in guests."
-            )
-
-        with transaction.atomic():
-
-            booking = get_object_or_404(
-                Booking.objects.select_for_update(),
-                pk=pk
-            )
-
-            if booking.status != Booking.BookingStatus.CONFIRMED:
-                raise ValidationError(
-                    "Only confirmed bookings can be checked in."
-                )
-
-            today = timezone.localdate()
-
-            if today < booking.check_in:
-                raise ValidationError(
-                    "The scheduled check-in date has not arrived."
-                )
-
-            if today >= booking.check_out:
-                raise ValidationError(
-                    "This booking has already passed its checkout date."
-                )
-
-            room = Room.objects.select_for_update().get(
-                pk=booking.room_id
-            )
-
-            unavailable_statuses = [
-                Room.RoomStatus.OCCUPIED,
-                Room.RoomStatus.DIRTY,
-                Room.RoomStatus.CLEANING,
-                Room.RoomStatus.OUT_OF_ORDER,
-                Room.RoomStatus.MAINTENANCE
-            ]
-
-            if room.status in unavailable_statuses:
-                raise ValidationError(
-                    "The room is not operationally available for check-in."
-                )
-
-            booking.status = Booking.BookingStatus.CHECKED_IN
-            booking.checked_in_at = timezone.now()
-
-            room.status = Room.RoomStatus.OCCUPIED
-
-            booking.save(update_fields=[
-                'status',
-                'checked_in_at',
-                'updated_at'
-            ])
-
-            room.save(update_fields=['status'])
-
-        return Response(
-            {
-                "message": "Guest checked in successfully.",
-                "booking_id": booking.id,
-                "status": booking.status,
-                "checked_in_at": booking.checked_in_at
-            },
-            status=status.HTTP_200_OK
-        )
 
 class BookingCheckInView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated]
+    @extend_schema(
+        summary="Check in a guest",
+        description=(
+            "Checks in a guest with a confirmed booking. "
+            "Only authenticated staff members can perform this action. "
+            "Early check-in may result in an additional charge."
+        ),
+        request=None,
+        responses={
+            200: BookingCheckInResponseSerializer,
+            400: OpenApiResponse(
+                description="Booking cannot be checked in."
+            ),
+            403: OpenApiResponse(
+                description="Only staff members can check in guests."
+            ),
+            404: OpenApiResponse(
+                description="Booking not found."
+            ),
+        },
+    )
 
     def post(self, request, pk):
 
@@ -589,6 +576,27 @@ class BookingCheckInView(generics.GenericAPIView):
 class BookingCheckOutView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated]
+    @extend_schema(
+    summary="Check out a guest",
+    description=(
+        "Checks out a guest with an active checked-in booking. "
+        "Only authenticated staff members can perform this action. "
+        "The room is marked as dirty after checkout."
+    ),
+    request=None,
+    responses={
+        200: BookingCheckOutResponseSerializer,
+        400: OpenApiResponse(
+            description="Booking cannot be checked out."
+        ),
+        403: OpenApiResponse(
+            description="Only staff members can check out guests."
+        ),
+        404: OpenApiResponse(
+            description="Booking not found."
+        ),
+    },
+)
 
     def post(self, request, pk):
 
@@ -642,72 +650,36 @@ class BookingCheckOutView(generics.GenericAPIView):
             status=status.HTTP_200_OK
         )
 
-
-
 class BookingCancellationView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated]
 
-    def post(self, request, pk):
-
-        if not request.user.is_staff:
-            raise PermissionDenied(
-                "Only staff members can cancel bookings."
-            )
-
-        reason = request.data.get('reason')
-
-        if not isinstance(reason, str) or not reason.strip():
-            raise ValidationError(
-                {"reason": "A cancellation reason is required."}
-            )
-
-        with transaction.atomic():
-
-            booking = get_object_or_404(
-                Booking.objects.select_for_update(),
-                pk=pk
-            )
-
-            if booking.status not in [
-                Booking.BookingStatus.PENDING,
-                Booking.BookingStatus.CONFIRMED
-            ]:
-                raise ValidationError(
-                    "Only pending or confirmed bookings can be cancelled."
+    @extend_schema(
+        summary="Cancel a booking",
+        description=(
+            "Cancels a pending or confirmed booking. "
+            "Only authenticated staff members can perform this action. "
+            "A cancellation reason is required."
+        ),
+        request=BookingCancellationRequestSerializer,
+        responses={
+            200: BookingCancellationResponseSerializer,
+            400: OpenApiResponse(
+                description=(
+                    "A cancellation reason is required, "
+                    "or the booking cannot be cancelled."
                 )
-
-            cancellation = BookingCancellation.objects.create(
-                booking=booking,
-                reason=reason.strip(),
-                cancelled_by=request.user
-            )
-
-            booking.status = Booking.BookingStatus.CANCELLED
-
-            booking.save(update_fields=[
-                'status',
-                'updated_at'
-            ])
-
-        return Response(
-            {
-                "message": "Booking cancelled successfully.",
-                "booking_id": booking.id,
-                "status": booking.status,
-                "cancellation": {
-                    "id": cancellation.id,
-                    "reason": cancellation.reason,
-                    "cancelled_by": request.user.username,
-                    "cancelled_at": cancellation.cancelled_at
-                }
-            },
-            status=status.HTTP_200_OK
-        )
-
-    permission_classes = [IsAuthenticated]
-
+            ),
+            403: OpenApiResponse(
+                description="Only staff members can cancel bookings."
+            ),
+            404: OpenApiResponse(
+                description="Booking not found."
+            ),
+        },
+    )
     def post(self, request, pk):
+
         if not request.user.is_staff:
             raise PermissionDenied(
                 "Only staff members can cancel bookings."

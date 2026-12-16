@@ -1,10 +1,17 @@
 
 from django.contrib.auth import authenticate, get_user_model
-from rest_framework import generics, status
+
+from rest_framework import generics, status, serializers
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from drf_spectacular.utils import ( # pyright: ignore[reportMissingImports]
+    extend_schema,
+    OpenApiResponse,
+    inline_serializer,
+)
 
 from .serializers import RegisterSerializer
 
@@ -15,6 +22,45 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+
+@extend_schema(
+    summary='User login',
+    description='Authenticate a user and return an API token.',
+    request=inline_serializer(
+        name='LoginRequest',
+        fields={
+            'username': serializers.CharField(),
+            'password': serializers.CharField(),
+        },
+    ),
+    responses={
+        200: inline_serializer(
+            name='LoginResponse',
+            fields={
+                'message': serializers.CharField(),
+                'token': serializers.CharField(),
+                'user': inline_serializer(
+                    name='LoginUser',
+                    fields={
+                        'id': serializers.IntegerField(),
+                        'username': serializers.CharField(),
+                        'email': serializers.EmailField(),
+                        'role': serializers.CharField(),
+                        'is_staff': serializers.BooleanField(),
+                    },
+                ),
+            },
+        ),
+        400: inline_serializer(
+             name='LoginBadRequest',
+             fields={'error': serializers.CharField()},
+        ),
+        401: inline_serializer(
+            name='LoginUnauthorized',
+            fields={'error': serializers.CharField()},
+        ),
+            },
+    )
 
 
 class LoginView(APIView):
@@ -56,10 +102,42 @@ class LoginView(APIView):
             }
         })
 
+@extend_schema(
+    summary='User logout',
+    description='Invalidate the authenticated user API token.',
+    request=None,
+    responses={
+        200: inline_serializer(
+            name='LogoutResponse',
+            fields={
+                'message': serializers.CharField(),
+            },
+        ),
+        401: OpenApiResponse(
+            description='Authentication credentials were not provided or are invalid.'
+        ),
+    },
+)
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        summary='User logout',
+        description='Invalidate the authenticated user API token.',
+        request=None,
+        responses={
+            200: inline_serializer(
+                name='LogoutResponse',
+                fields={
+                    'message': serializers.CharField(),
+                },
+            ),
+            401: OpenApiResponse(
+                description='Authentication credentials were not provided or are invalid.'
+            ),
+        },
+    )
     def post(self, request):
         request.user.auth_token.delete()
 
@@ -67,6 +145,23 @@ class LogoutView(APIView):
             'message': 'Logout successful.'
         })
 
+@extend_schema(
+    summary='Retrieve user profile',
+    description='Retrieve the authenticated user profile.',
+    responses={
+        200: inline_serializer(
+            name='ProfileResponse',
+            fields={
+                'id': serializers.IntegerField(),
+                'username': serializers.CharField(),
+                'email': serializers.EmailField(),
+                'phone': serializers.CharField(allow_null=True, allow_blank=True),
+                'role': serializers.CharField(),
+            },
+        ),
+        401: OpenApiResponse(description='Authentication required.'),
+    },
+)
 
 class ProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -81,6 +176,34 @@ class ProfileView(APIView):
             'phone': user.phone,
             'role': user.role,
         })
+
+    @extend_schema(
+    summary='Update user profile',
+    description='Update the authenticated user email and phone number.',
+    request=inline_serializer(
+        name='ProfileUpdateRequest',
+        fields={
+            'email': serializers.EmailField(required=False),
+            'phone': serializers.CharField(
+                required=False,
+                allow_blank=True,
+                allow_null=True,
+            ),
+        },
+    ),
+    responses={
+        200: inline_serializer(
+            name='ProfileUpdateResponse',
+            fields={
+                'message': serializers.CharField(),
+                'email': serializers.EmailField(),
+                'phone': serializers.CharField(allow_null=True, allow_blank=True),
+            },
+        ),
+        400: OpenApiResponse(description='Invalid input or email already registered.'),
+        401: OpenApiResponse(description='Authentication required.'),
+    },
+)
 
     def put(self, request):
         user = request.user

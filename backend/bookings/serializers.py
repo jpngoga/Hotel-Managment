@@ -1,9 +1,10 @@
 
 from rest_framework import serializers
 from django.db.models import Sum
-
+from drf_spectacular.utils import extend_schema_field
 from .models import Booking
 from payments.models import Payment
+
 
 
 class BookingSerializer(serializers.ModelSerializer):
@@ -38,19 +39,24 @@ class BookingSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'customer': {'required': False}
     }
-
+    @extend_schema_field(
+        serializers.DecimalField(max_digits=10, decimal_places=2)
+    )
     def get_amount_paid(self, obj):
         return obj.payments.filter(
             status=Payment.PaymentStatus.COMPLETED
         ).aggregate(
             total=Sum('amount')
         )['total'] or 0
-
+    @extend_schema_field(
+        serializers.DecimalField(max_digits=10, decimal_places=2)
+    )
     def get_outstanding_balance(self, obj):
         return max(
             obj.total_price - self.get_amount_paid(obj),
             0
         )
+    @extend_schema_field(serializers.CharField())
 
     def get_payment_status(self, obj):
         amount_paid = self.get_amount_paid(obj)
@@ -94,3 +100,48 @@ class BookingSerializer(serializers.ModelSerializer):
             )
 
         return data
+class RoomTransferRequestSerializer(serializers.Serializer):
+    new_room_id = serializers.IntegerField()
+    reason = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
+class RoomTransferResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    booking_id = serializers.IntegerField()
+    from_room = serializers.CharField()
+    to_room = serializers.CharField()
+    new_total_price = serializers.CharField()
+
+class BookingCheckInResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    booking_id = serializers.IntegerField()
+    status = serializers.CharField()
+    checked_in_at = serializers.DateTimeField()
+    early_check_in = serializers.BooleanField()
+    previous_check_in = serializers.DateField()
+    new_check_in = serializers.DateField()
+    additional_charge = serializers.CharField()
+    new_total_price = serializers.CharField()
+class BookingCheckOutResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    booking_id = serializers.IntegerField()
+    status = serializers.CharField()
+    checked_out_at = serializers.DateTimeField()
+    room_status = serializers.CharField()
+
+class BookingCancellationRequestSerializer(serializers.Serializer):
+    reason = serializers.CharField(
+        required=True,
+        allow_blank=False
+    )
+
+
+class BookingCancellationResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    booking_id = serializers.IntegerField()
+    status = serializers.CharField()
+    reason = serializers.CharField()
+    cancelled_by = serializers.CharField()
+    cancelled_at = serializers.DateTimeField()

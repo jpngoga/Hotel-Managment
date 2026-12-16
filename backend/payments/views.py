@@ -2,6 +2,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -14,7 +15,10 @@ from rest_framework.permissions import SAFE_METHODS
 from .permissions import IsAdminOrReceptionist, IsAdminOnly
 
 from .models import Payment
-from .serializers import PaymentSerializer
+from .serializers import (
+    PaymentSerializer,
+    PaymentRejectionRequestSerializer,
+)
 
 class PaymentListCreateView(generics.ListCreateAPIView):
 
@@ -63,6 +67,27 @@ class PaymentDetailView(generics.RetrieveUpdateDestroyAPIView):
 class PaymentApprovalView(APIView):
 
     permission_classes = [CanApprovePayment]
+    @extend_schema(
+        summary="Approve a payment",
+        description=(
+            "Approves a pending non-cash payment. "
+            "Cash payments do not require approval."
+        ),
+        request=None,
+        responses={
+            200: PaymentSerializer,
+            400: OpenApiResponse(
+                description="Payment is not pending or is a cash payment."
+            ),
+            403: OpenApiResponse(
+                description="User does not have permission to approve this payment."
+            ),
+            404: OpenApiResponse(
+                description="Payment not found."
+            ),
+        },
+    )
+
 
     def post(self, request, pk):
 
@@ -106,6 +131,26 @@ class PaymentApprovalView(APIView):
 class PaymentRejectionView(APIView):
 
     permission_classes = [CanApprovePayment]
+    @extend_schema(
+        summary="Reject a payment",
+        description=(
+            "Rejects a pending non-cash payment. "
+            "A rejection reason is required."
+        ),
+        request=PaymentRejectionRequestSerializer,
+        responses={
+            200: PaymentSerializer,
+            400: OpenApiResponse(
+                description="Missing rejection reason or payment cannot be rejected."
+            ),
+            403: OpenApiResponse(
+                description="Permission denied."
+            ),
+            404: OpenApiResponse(
+                description="Payment not found."
+            ),
+        },
+    )
 
     def post(self, request, pk):
 

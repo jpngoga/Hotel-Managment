@@ -4,7 +4,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
 
-
+from drf_spectacular.utils import extend_schema
+from .serializers import DashboardReportSerializer
 
 from accounts.models import User
 from rooms.models import Room
@@ -16,6 +17,11 @@ from payments.models import Payment
 
 class DashboardReportView(APIView):
     permission_classes = [IsAdminUser]
+    @extend_schema(
+        summary="Retrieve dashboard report",
+        description="Returns summary statistics for the hotel management dashboard.",
+        responses=DashboardReportSerializer,
+    )
 
     def get(self, request):
         report = {
