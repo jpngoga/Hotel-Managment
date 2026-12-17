@@ -145,3 +145,59 @@ class BookingCancellationResponseSerializer(serializers.Serializer):
     reason = serializers.CharField()
     cancelled_by = serializers.CharField()
     cancelled_at = serializers.DateTimeField()
+class CustomerBookingSerializer(serializers.ModelSerializer):
+
+    room_number = serializers.CharField(
+        source='room.room_number',
+        read_only=True
+    )
+
+    amount_paid = serializers.SerializerMethodField()
+
+    outstanding_balance = serializers.SerializerMethodField()
+
+    payment_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Booking
+        fields = [
+            'id',
+            'room_number',
+            'check_in',
+            'check_out',
+            'number_of_guests',
+            'total_price',
+            'status',
+            'amount_paid',
+            'outstanding_balance',
+            'payment_status',
+            'created_at',
+        ]
+        read_only_fields = fields
+
+    def get_amount_paid(self, obj):
+        return obj.payments.filter(
+            status=Payment.PaymentStatus.COMPLETED
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or 0
+
+    def get_outstanding_balance(self, obj):
+        return max(
+            obj.total_price - self.get_amount_paid(obj),
+            0
+        )
+
+    def get_payment_status(self, obj):
+        amount_paid = self.get_amount_paid(obj)
+
+        if amount_paid == 0:
+            return "UNPAID"
+
+        if amount_paid < obj.total_price:
+            return "PARTIALLY_PAID"
+
+        if amount_paid == obj.total_price:
+            return "PAID"
+
+        return "OVERPAID"

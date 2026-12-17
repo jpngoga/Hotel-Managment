@@ -6,6 +6,7 @@ import App from "./App";
 import Login from "./Login";
 import Home from "./pages/public/Home";
 import Register from "./pages/public/Register";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
 
 function getStoredUser() {
   try {
@@ -47,14 +48,7 @@ function LoginPage() {
 }
 
 function CustomerAccount() {
-  const user = getStoredUser();
-
-  return (
-    <main style={{ padding: "40px", fontFamily: "sans-serif" }}>
-      <h1>Welcome, {user?.username}</h1>
-      <p>Your customer account will be built here.</p>
-    </main>
-  );
+  return <CustomerDashboard />;
 }
 
 function AppRouter() {

@@ -4,14 +4,21 @@ from django.urls import path
 from .views import (
     BookingListCreateView,
     BookingDetailView,
+    CustomerBookingListView,
     RoomTransferCreateView,
     BookingCheckInView,
     BookingCheckOutView,
     BookingCancellationView,
+
 )
 
 urlpatterns = [
     path('', BookingListCreateView.as_view(), name='booking-list-create'),
+    path(
+        'my-bookings/',
+        CustomerBookingListView.as_view(),
+    name='customer-booking-history'
+    ),
 
     path(
         '<int:pk>/transfer/',

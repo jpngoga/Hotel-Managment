@@ -56,3 +56,31 @@ class PaymentRejectionRequestSerializer(serializers.Serializer):
         required=True,
         allow_blank=False
     )
+class CustomerPaymentSerializer(serializers.ModelSerializer):
+
+    booking_id = serializers.IntegerField(
+        source='booking.id',
+        read_only=True
+    )
+
+    room_number = serializers.CharField(
+        source='booking.room.room_number',
+        read_only=True
+    )
+
+    class Meta:
+        model = Payment
+
+        fields = [
+            'id',
+            'booking_id',
+            'room_number',
+            'amount',
+            'payment_method',
+            'status',
+            'transaction_reference',
+            'payment_date',
+            'created_at',
+        ]
+
+        read_only_fields = fields

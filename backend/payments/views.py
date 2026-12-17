@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 from .permissions import CanApprovePayment
 from django.utils import timezone
 from rest_framework import generics
-from rest_framework.permissions import SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 
 
 from .permissions import IsAdminOrReceptionist, IsAdminOnly
@@ -18,6 +18,7 @@ from .models import Payment
 from .serializers import (
     PaymentSerializer,
     PaymentRejectionRequestSerializer,
+    CustomerPaymentSerializer,
 )
 
 class PaymentListCreateView(generics.ListCreateAPIView):
@@ -196,4 +197,25 @@ class PaymentRejectionView(APIView):
         return Response(
             PaymentSerializer(payment).data,
             status=status.HTTP_200_OK
+        )
+class CustomerPaymentListView(generics.ListAPIView):
+
+    serializer_class = CustomerPaymentSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+
+        if self.request.user.role != 'CUSTOMER':
+            raise PermissionDenied(
+                "Only customers can view their payment history."
+            )
+
+        return Payment.objects.filter(
+            booking__customer=self.request.user
+        ).select_related(
+            'booking',
+            'booking__room'
+        ).order_by(
+            '-created_at'
         )

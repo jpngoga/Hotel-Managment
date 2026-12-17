@@ -20,6 +20,7 @@ from rooms.models import Room, RoomPricingPlan
 from .models import Booking, RoomTransfer, BookingCancellation
 from .serializers import (
     BookingSerializer,
+    CustomerBookingSerializer,
     RoomTransferRequestSerializer,
     RoomTransferResponseSerializer,
     BookingCheckInResponseSerializer,
@@ -725,4 +726,24 @@ class BookingCancellationView(generics.GenericAPIView):
                 "cancelled_at": cancellation.cancelled_at
             },
             status=status.HTTP_200_OK
+        )
+class CustomerBookingListView(generics.ListAPIView):
+
+    serializer_class = CustomerBookingSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+
+        if self.request.user.role != 'CUSTOMER':
+            raise PermissionDenied(
+                "Only customers can view their booking history."
+            )
+
+        return Booking.objects.filter(
+            customer=self.request.user
+        ).select_related(
+            'room'
+        ).order_by(
+            '-created_at'
         )

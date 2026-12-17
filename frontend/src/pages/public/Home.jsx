@@ -20,7 +20,17 @@ import {
 
 import "./Home.css";
 
+function getStoredUser() {
+  try {
+    const savedUser = sessionStorage.getItem("hotel_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    return null;
+  }
+}
+
 function Home() {
+  const currentUser = getStoredUser();
   const amenities = [
     { name: "Free Wi-Fi", icon: Wifi },
     { name: "Swimming Pool", icon: Waves },
@@ -68,10 +78,17 @@ function Home() {
         <nav className="public-nav-links">
           <Link to="/">Home</Link>
           <Link to="/rooms">Rooms</Link>
-          <Link to="/login">Sign In</Link>
-          <Link to="/register" className="nav-register">
-            Register
-          </Link>
+
+          {currentUser?.role === "CUSTOMER" ? (
+            <Link to="/my-account">My Account</Link>
+          ) : (
+            <>
+              <Link to="/login">Sign In</Link>
+              <Link to="/register" className="nav-register">
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 

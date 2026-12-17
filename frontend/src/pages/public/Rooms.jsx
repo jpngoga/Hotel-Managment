@@ -48,7 +48,17 @@ function formatPrice(price) {
   return Number(price).toLocaleString();
 }
 
+function getStoredUser() {
+  try {
+    const savedUser = sessionStorage.getItem("hotel_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    return null;
+  }
+}
+
 function Rooms() {
+  const currentUser = getStoredUser();
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -91,10 +101,17 @@ function Rooms() {
           <Link to="/rooms" className="active">
             Rooms
           </Link>
-          <Link to="/login">Sign In</Link>
-          <Link to="/register" className="rooms-register-link">
-            Register
-          </Link>
+
+          {currentUser?.role === "CUSTOMER" ? (
+            <Link to="/my-account">My Account</Link>
+          ) : (
+            <>
+              <Link to="/login">Sign In</Link>
+              <Link to="/register" className="rooms-register-link">
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
