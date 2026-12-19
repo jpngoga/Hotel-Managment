@@ -49,9 +49,12 @@
   transition: color 0.25s ease;
 }
 
-.public-nav-links a:hover {
+.public-nav-links a:hover,
+.public-nav-links a.active {
   color: #e7c581;
+  font-size: medium;
 }
+
 
 .public-nav-links .nav-register {
   padding: 12px 24px;

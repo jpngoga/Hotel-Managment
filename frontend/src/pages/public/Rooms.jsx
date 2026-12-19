@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { BedDouble, Users, ArrowRight, LoaderCircle } from "lucide-react";
 import { apiRequest } from "../../services/api";
 
@@ -97,10 +97,11 @@ function Rooms() {
         </Link>
 
         <nav>
-          <Link to="/">Home</Link>
-          <Link to="/rooms" className="active">
-            Rooms
-          </Link>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+
+          <NavLink to="/rooms">Rooms</NavLink>
 
           {currentUser?.role === "CUSTOMER" ? (
             <Link to="/my-account">My Account</Link>

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import bedroomPhoto from "../../assets/optimized/Bedroom2.jpg";
 import poolPhoto from "../../assets/optimized/Pools2.jpg";
 import restaurantPhoto from "../../assets/optimized/Resto1.jpg";
@@ -76,8 +76,10 @@ function Home() {
         </Link>
 
         <nav className="public-nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/rooms">Rooms</Link>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+          <NavLink to="/rooms">Rooms</NavLink>
 
           {currentUser?.role === "CUSTOMER" ? (
             <Link to="/my-account">My Account</Link>

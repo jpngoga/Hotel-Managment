@@ -1,7 +1,7 @@
 
 .customer-dashboard {
   min-height: 100vh;
-  background: #f5f7fb;
+  background: #f8f3e9;;
   color: #1e293b;
   font-family: Arial, sans-serif;
   padding: 0 5%;
@@ -173,6 +173,7 @@
   margin: 0 -5.5%;
 }
 
+/* Logout button */
 .customer-nav-logout {
   display: flex;
   align-items: center;
@@ -183,6 +184,7 @@
   padding: 10px 16px;
   border-radius: 5px;
   cursor: pointer;
+  transition: all 0.25s ease;
 }
 
 .customer-nav-logout:hover {
@@ -190,6 +192,7 @@
   color: #261a10;
 }
 
+/* Customer welcome section */
 .customer-welcome {
   padding: 45px 0 20px;
 }
@@ -202,4 +205,172 @@
   color: #9a7435;
   font-weight: 700;
   letter-spacing: 1.5px;
+}
+
+/* Customer navigation — same appearance as Home */
+.customer-navbar .public-nav-links a,
+.customer-navbar .public-nav-links button:not(.customer-nav-logout) {
+  background: transparent;
+  border: none;
+  color: #e7dcc9;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+/* Hover and active state */
+.customer-navbar .public-nav-links a:hover,
+.customer-navbar .public-nav-links a.active,
+.customer-navbar .public-nav-links button:not(.customer-nav-logout):hover,
+.customer-navbar .public-nav-links button.active {
+  color: #e7c581;
+  font-size: medium;
+}
+
+
+/* Customer profile section */
+
+.profile-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.profile-section-header h2 {
+  color: #352619;
+  margin-bottom: 6px;
+}
+
+.profile-section-header p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.profile-details {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-details p {
+  color: #475569;
+  font-size: 14px;
+}
+
+.profile-details strong {
+  color: #352619;
+}
+
+.profile-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 850px;
+}
+
+.profile-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-form-group label {
+  color: #352619;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-form-group input,
+.profile-form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d8cbb8;
+  border-radius: 5px;
+  background: #fff;
+  color: #25231f;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.profile-form-group input:focus,
+.profile-form-group textarea:focus {
+  outline: none;
+  border-color: #c69a51;
+  box-shadow: 0 0 0 3px rgba(198, 154, 81, 0.12);
+}
+
+.profile-form-group input:disabled {
+  background: #f1eee8;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.profile-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+}
+
+.profile-form-actions button,
+.profile-edit-button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f0d79e, #c69a51);
+  color: #261a10;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.profile-form-actions button:hover,
+.profile-edit-button:hover {
+  box-shadow: 0 5px 15px rgba(198, 154, 81, 0.25);
+}
+
+.profile-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-form-actions button[type="button"] {
+  background: #eee9df;
+  color: #352619;
+}
+
+.profile-success {
+  color: #166534;
+  background: #dcfce7;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+
+.profile-error {
+  color: #991b1b;
+  background: #fee2e2;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 700px) {
+  .profile-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-form-actions {
+    flex-wrap: wrap;
+  }
 }

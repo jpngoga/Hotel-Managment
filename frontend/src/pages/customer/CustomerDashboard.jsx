@@ -17,6 +17,16 @@ function CustomerDashboard() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("profile");
   const navigate = useNavigate();
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+
+  const [profileForm, setProfileForm] = useState({
+    address: "",
+    date_of_birth: "",
+  });
+
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
 
   const handleLogout = () => {
     sessionStorage.removeItem("hotel_token");
@@ -24,6 +34,40 @@ function CustomerDashboard() {
     navigate("/login", { replace: true });
   };
 
+  const handleProfileSave = async (event) => {
+    event.preventDefault();
+
+    try {
+      setProfileSaving(true);
+      setProfileError("");
+      setProfileMessage("");
+
+      const updatedProfile = await apiRequest("/customers/me/", {
+        method: "PATCH",
+        body: JSON.stringify({
+          address: profileForm.address,
+          date_of_birth: profileForm.date_of_birth || null,
+        }),
+      });
+
+      setProfileForm({
+        address: updatedProfile.address || "",
+        date_of_birth: updatedProfile.date_of_birth || "",
+      });
+
+      setProfile((previous) => ({
+        ...previous,
+        ...updatedProfile,
+      }));
+
+      setProfileMessage("Your profile has been updated successfully.");
+      setIsEditingProfile(false);
+    } catch (err) {
+      setProfileError(err.message || "Unable to update your profile.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
   useEffect(() => {
     async function loadDashboard() {
       try {
@@ -37,6 +81,11 @@ function CustomerDashboard() {
         ]);
 
         setProfile(profileData);
+
+        setProfileForm({
+          address: profileData.address || "",
+          date_of_birth: profileData.date_of_birth || "",
+        });
         setBookings(getList(bookingData));
         setPayments(getList(paymentData));
       } catch (err) {
@@ -71,8 +120,10 @@ function CustomerDashboard() {
         </Link>
 
         <nav className="public-nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/rooms">Rooms</Link>
+          <NavLink to="/" end>
+            Home
+          </NavLink>
+          <NavLink to="/rooms">Rooms</NavLink>
           <button
             className={activeTab === "profile" ? "active" : ""}
             onClick={() => setActiveTab("profile")}
@@ -106,29 +157,126 @@ function CustomerDashboard() {
         <p>Manage your bookings and stay information.</p>
       </div>
       {activeTab === "profile" && (
-        <section className="customer-summary">
-          <article className="customer-summary-card">
-            <h3>Total Bookings</h3>
-            <p>{bookings.length}</p>
-          </article>
+        <section className="customer-section" id="my-profile">
+          <div className="profile-section-header">
+            <div>
+              <h2>My Profile</h2>
+              <p>View and manage your personal information.</p>
+            </div>
 
-          <article className="customer-summary-card">
-            <h3>Total Payments</h3>
-            <p>{payments.length}</p>
-          </article>
+            {!isEditingProfile && (
+              <button
+                type="button"
+                className="profile-edit-button"
+                onClick={() => {
+                  setProfileForm({
+                    address: profile?.address || "",
+                    date_of_birth: profile?.date_of_birth || "",
+                  });
+                  setProfileError("");
+                  setProfileMessage("");
+                  setIsEditingProfile(true);
+                }}
+              >
+                Edit Profile
+              </button>
+            )}
+          </div>
 
-          <article className="customer-summary-card">
-            <h3>Upcoming Stays</h3>
-            <p>
-              {
-                bookings.filter(
-                  (booking) =>
-                    booking.status === "CONFIRMED" &&
-                    new Date(booking.check_in) >= new Date(),
-                ).length
-              }
-            </p>
-          </article>
+          {profileMessage && (
+            <p className="profile-success">{profileMessage}</p>
+          )}
+
+          {profileError && <p className="profile-error">{profileError}</p>}
+
+          {!isEditingProfile ? (
+            <div className="profile-details">
+              <p>
+                <strong>Username:</strong> {profile?.username}
+              </p>
+              <p>
+                <strong>Email:</strong> {profile?.email}
+              </p>
+              <p>
+                <strong>Phone:</strong> {profile?.phone || "Not provided"}
+              </p>
+              <p>
+                <strong>Address:</strong> {profile?.address || "Not provided"}
+              </p>
+              <p>
+                <strong>Date of Birth:</strong>{" "}
+                {profile?.date_of_birth || "Not provided"}
+              </p>
+            </div>
+          ) : (
+            <form className="profile-edit-form" onSubmit={handleProfileSave}>
+              <div className="profile-form-group">
+                <label>Username</label>
+                <input type="text" value={profile?.username || ""} disabled />
+              </div>
+
+              <div className="profile-form-group">
+                <label>Email</label>
+                <input type="email" value={profile?.email || ""} disabled />
+              </div>
+
+              <div className="profile-form-group">
+                <label>Phone</label>
+                <input type="text" value={profile?.phone || ""} disabled />
+              </div>
+
+              <div className="profile-form-group">
+                <label htmlFor="customer-address">Address</label>
+                <textarea
+                  id="customer-address"
+                  value={profileForm.address}
+                  onChange={(event) =>
+                    setProfileForm({
+                      ...profileForm,
+                      address: event.target.value,
+                    })
+                  }
+                  rows={3}
+                />
+              </div>
+
+              <div className="profile-form-group">
+                <label htmlFor="customer-date-of-birth">Date of Birth</label>
+                <input
+                  id="customer-date-of-birth"
+                  type="date"
+                  value={profileForm.date_of_birth}
+                  onChange={(event) =>
+                    setProfileForm({
+                      ...profileForm,
+                      date_of_birth: event.target.value,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="profile-form-actions">
+                <button type="submit" disabled={profileSaving}>
+                  {profileSaving ? "Saving..." : "Save Changes"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditingProfile(false);
+                    setProfileError("");
+                    setProfileForm({
+                      address: profile?.address || "",
+                      date_of_birth: profile?.date_of_birth || "",
+                    });
+                  }}
+                  disabled={profileSaving}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </section>
       )}
 
@@ -153,8 +301,13 @@ function CustomerDashboard() {
 
       {activeTab === "bookings" && (
         <section className="customer-section" id="my-bookings">
-          {" "}
-          <h2>My Bookings</h2>
+          <div className="profile-section-header">
+            <div>
+              <h2>My Bookings</h2>
+              <p>View your reservations, stay details and payment balances.</p>
+            </div>
+          </div>
+
           {bookings.length === 0 ? (
             <p>You have no bookings yet.</p>
           ) : (
@@ -162,21 +315,34 @@ function CustomerDashboard() {
               <table className="customer-table">
                 <thead>
                   <tr>
+                    <th>Booking</th>
                     <th>Room</th>
                     <th>Check-in</th>
                     <th>Check-out</th>
+                    <th>Guests</th>
                     <th>Total</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Payment</th>
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {bookings.map((booking) => (
                     <tr key={booking.id}>
+                      <td>#{booking.id}</td>
                       <td>{booking.room_number}</td>
                       <td>{booking.check_in}</td>
                       <td>{booking.check_out}</td>
+                      <td>{booking.number_of_guests}</td>
                       <td>{Number(booking.total_price).toLocaleString()}</td>
-                      <td>{booking.status}</td>
+                      <td>{Number(booking.amount_paid).toLocaleString()}</td>
+                      <td>
+                        {Number(booking.outstanding_balance).toLocaleString()}
+                      </td>
+                      <td>{booking.payment_status}</td>
+                      <td>{booking.status.replaceAll("_", " ")}</td>
                     </tr>
                   ))}
                 </tbody>

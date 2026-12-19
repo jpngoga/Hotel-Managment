@@ -28,7 +28,15 @@ const fallbackPhotos = [
   roomPhoto5,
   roomPhoto6,
 ];
-
+const currentUser = getStoredUser();
+function getStoredUser() {
+  try {
+    const savedUser = sessionStorage.getItem("hotel_user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  } catch {
+    return null;
+  }
+}
 function getRoomImage(room) {
   const image = room?.image || room?.photo || room?.image_url;
 
@@ -137,10 +145,17 @@ function RoomDetails() {
           <Link to="/rooms" className="active">
             Rooms
           </Link>
-          <Link to="/login">Sign In</Link>
-          <Link to="/register" className="rooms-register-link">
-            Register
-          </Link>
+
+          {currentUser?.role === "CUSTOMER" ? (
+            <Link to="/my-account">My Account</Link>
+          ) : (
+            <>
+              <Link to="/login">Sign In</Link>
+              <Link to="/register" className="rooms-register-link">
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 

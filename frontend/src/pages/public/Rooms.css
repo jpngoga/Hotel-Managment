@@ -7,7 +7,7 @@
 
 .public-rooms-navbar {
   min-height: 78px;
-  padding: 0 7%;
+  padding: 0 5.5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #a78348;
+  color: #e7c581;
   font-size: 25px;
   font-weight: 700;
   text-decoration: none;
@@ -29,32 +29,34 @@
 .public-rooms-navbar nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 32px;
 }
 
 .public-rooms-navbar nav a {
-  color: #514d45;
-  font-size: 14px;
-  font-weight: 600;
+  color: #e7dcc9;
   text-decoration: none;
-  transition: color 0.2s ease;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.25s ease;
 }
 
 .public-rooms-navbar nav a:hover,
 .public-rooms-navbar nav a.active {
-  color: #ad874b;
+  color: #e7c581;
+  font-size: medium;
 }
 
 .public-rooms-navbar nav .rooms-register-link {
-  padding: 11px 20px;
-  color: #fff;
-  background: #a78348;
-  border-radius: 4px;
+  padding: 12px 24px;
+  color: #261a10;
+  background: linear-gradient(135deg, #f0d79e, #c69a51);
+  border-radius: 5px;
+  font-weight: 700;
 }
 
 .public-rooms-navbar nav .rooms-register-link:hover {
-  color: #fff;
-  background: #8d6c38;
+  color: #21170f;
+  box-shadow: 0 5px 18px rgba(218, 181, 113, 0.25);
 }
 
 .rooms-page-hero {
