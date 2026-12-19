@@ -1,0 +1,251 @@
+
+.book-room-page {
+  min-height: 100vh;
+  background: #f8f3e9;
+  color: #25231f;
+  font-family: Arial, sans-serif;
+}
+
+.book-room-navbar {
+  min-height: 78px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(110deg, #21170f, #352619);
+  color: #fff;
+}
+
+.book-room-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.book-room-navbar nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.book-room-navbar nav a {
+  color: #f8f3e9;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.book-room-navbar nav a:hover {
+  color: #d9b779;
+}
+
+.book-room-container {
+  width: min(900px, 90%);
+  margin: 35px auto 60px;
+}
+
+.book-room-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: #65452b;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.book-room-back:hover {
+  color: #a4773e;
+}
+
+.book-room-card {
+  background: #fff;
+  padding: 38px;
+  border-radius: 14px;
+  border: 1px solid #e8dfd1;
+  box-shadow: 0 8px 30px rgba(45, 32, 19, 0.07);
+}
+
+.book-room-eyebrow {
+  color: #a4773e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.book-room-card h1 {
+  margin: 12px 0 8px;
+  color: #302217;
+  font-size: 32px;
+}
+
+.book-room-intro {
+  margin: 0 0 28px;
+  color: #77716a;
+  line-height: 1.6;
+}
+
+.book-room-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 22px;
+  margin-bottom: 26px;
+  background: #faf7f1;
+  border: 1px solid #eee5d8;
+  border-radius: 10px;
+}
+
+.book-room-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.book-room-summary span {
+  color: #81776c;
+  font-size: 12px;
+}
+
+.book-room-summary strong {
+  color: #302217;
+  font-size: 15px;
+}
+
+.book-room-form {
+  display: grid;
+  gap: 20px;
+}
+
+.book-room-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #44372c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-room-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #d9d0c4;
+  border-radius: 7px;
+  background: #fff;
+  color: #302217;
+  font-size: 15px;
+  outline: none;
+}
+
+.book-room-form input:focus {
+  border-color: #a4773e;
+  box-shadow: 0 0 0 3px rgba(164, 119, 62, 0.12);
+}
+
+.book-room-submit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 20px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 7px;
+  background: #352619;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.book-room-submit:hover:not(:disabled) {
+  background: #65452b;
+}
+
+.book-room-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.book-room-error,
+.book-room-success {
+  padding: 12px 15px;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.book-room-error {
+  background: #fff0ed;
+  color: #b42318;
+  border: 1px solid #f5c5bd;
+}
+
+.book-room-success {
+  background: #edf8ef;
+  color: #24743b;
+  border: 1px solid #c4e6cb;
+}
+
+.book-room-note {
+  margin: 20px 0 0;
+  color: #81776c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.book-room-state {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #f8f3e9;
+  color: #44372c;
+}
+
+.book-room-state a {
+  color: #8a6134;
+  font-weight: 600;
+}
+
+.book-room-spinner {
+  animation: book-room-spin 1s linear infinite;
+}
+
+@keyframes book-room-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .book-room-navbar {
+    padding: 0 5%;
+  }
+
+  .book-room-navbar nav {
+    gap: 14px;
+  }
+
+  .book-room-card {
+    padding: 24px 18px;
+  }
+
+  .book-room-card h1 {
+    font-size: 26px;
+  }
+
+  .book-room-summary {
+    grid-template-columns: 1fr;
+    padding: 17px;
+  }
+}

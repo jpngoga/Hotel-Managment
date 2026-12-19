@@ -16,6 +16,12 @@ function CustomerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("profile");
+
+  const [cancellingBooking, setCancellingBooking] = useState(null);
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [cancellationLoading, setCancellationLoading] = useState(false);
+  const [cancellationMessage, setCancellationMessage] = useState("");
+  const [cancellationError, setCancellationError] = useState("");
   const navigate = useNavigate();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
@@ -66,6 +72,43 @@ function CustomerDashboard() {
       setProfileError(err.message || "Unable to update your profile.");
     } finally {
       setProfileSaving(false);
+    }
+  };
+  const handleCancelBooking = async (bookingId) => {
+    if (!cancellationReason.trim()) {
+      setCancellationError("Please provide a reason for cancellation.");
+      return;
+    }
+
+    try {
+      setCancellationLoading(true);
+      setCancellationError("");
+      setCancellationMessage("");
+
+      const result = await apiRequest(`/bookings/${bookingId}/cancel/`, {
+        method: "POST",
+        body: JSON.stringify({
+          reason: cancellationReason.trim(),
+        }),
+      });
+
+      setBookings((previous) =>
+        previous.map((booking) =>
+          booking.id === bookingId
+            ? { ...booking, status: result.status }
+            : booking,
+        ),
+      );
+
+      setCancellationMessage(
+        result.message || "Booking cancelled successfully.",
+      );
+      setCancellingBooking(null);
+      setCancellationReason("");
+    } catch (err) {
+      setCancellationError(err.message || "Unable to cancel this booking.");
+    } finally {
+      setCancellationLoading(false);
     }
   };
   useEffect(() => {
@@ -325,6 +368,7 @@ function CustomerDashboard() {
                     <th>Balance</th>
                     <th>Payment</th>
                     <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
 
@@ -343,11 +387,76 @@ function CustomerDashboard() {
                       </td>
                       <td>{booking.payment_status}</td>
                       <td>{booking.status.replaceAll("_", " ")}</td>
+                      <td>
+                        {["PENDING", "CONFIRMED"].includes(
+                          booking.status?.toUpperCase(),
+                        ) ? (
+                          <button
+                            type="button"
+                            className="cancel-booking-btn"
+                            onClick={() => {
+                              setCancellingBooking(booking.id);
+                              setCancellationReason("");
+                              setCancellationError("");
+                              setCancellationMessage("");
+                            }}
+                          >
+                            Cancel Booking
+                          </button>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+          )}
+          {cancellingBooking !== null && (
+            <div className="cancellation-panel">
+              <h3>Cancel Booking #{cancellingBooking}</h3>
+              <p>Please tell us why you want to cancel this booking.</p>
+
+              <textarea
+                value={cancellationReason}
+                onChange={(event) => setCancellationReason(event.target.value)}
+                placeholder="Enter your cancellation reason..."
+                rows={4}
+              />
+
+              {cancellationError && (
+                <p className="cancellation-error">{cancellationError}</p>
+              )}
+
+              <div className="cancellation-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCancellingBooking(null);
+                    setCancellationReason("");
+                    setCancellationError("");
+                  }}
+                  disabled={cancellationLoading}
+                >
+                  Keep Booking
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCancelBooking(cancellingBooking)}
+                  disabled={cancellationLoading}
+                >
+                  {cancellationLoading
+                    ? "Cancelling..."
+                    : "Confirm Cancellation"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {cancellationMessage && (
+            <p className="cancellation-success">{cancellationMessage}</p>
           )}
         </section>
       )}

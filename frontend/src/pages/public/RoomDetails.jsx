@@ -28,7 +28,7 @@ const fallbackPhotos = [
   roomPhoto5,
   roomPhoto6,
 ];
-const currentUser = getStoredUser();
+
 function getStoredUser() {
   try {
     const savedUser = sessionStorage.getItem("hotel_user");
@@ -79,6 +79,7 @@ function getAmenities(value) {
 
 function RoomDetails() {
   const { id } = useParams();
+  const currentUser = getStoredUser();
 
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -130,8 +131,9 @@ function RoomDetails() {
   }
 
   const amenities = getAmenities(room.amenities);
-  const available = room.status?.toUpperCase() === "VACANT";
-
+  const available = ["VACANT", "AVAILABLE"].includes(
+    room.status?.toUpperCase(),
+  );
   return (
     <main className="room-details-page">
       <header className="public-rooms-navbar">
@@ -261,7 +263,14 @@ function RoomDetails() {
             </div>
 
             {available ? (
-              <Link to="/login" className="room-book-now">
+              <Link
+                to={
+                  currentUser?.role === "CUSTOMER"
+                    ? `/book-room/${id}`
+                    : "/login"
+                }
+                className="room-book-now"
+              >
                 Book This Room <ArrowLeft size={17} />
               </Link>
             ) : (
@@ -271,7 +280,9 @@ function RoomDetails() {
             )}
 
             <p className="room-booking-note">
-              Sign in to continue with your reservation.
+              {currentUser?.role === "CUSTOMER"
+                ? "Choose your dates and guest count to book this room."
+                : "Sign in to continue with your reservation."}
             </p>
           </aside>
         </div>

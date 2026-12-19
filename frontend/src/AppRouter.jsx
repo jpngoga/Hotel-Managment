@@ -1,12 +1,12 @@
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import Rooms from "./pages/public/Rooms";
 import RoomDetails from "./pages/public/RoomDetails";
-
 import App from "./App";
 import Login from "./Login";
 import Home from "./pages/public/Home";
 import Register from "./pages/public/Register";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
+import BookRoom from "./pages/customer/BookRoom";
 
 function getStoredUser() {
   try {
@@ -75,6 +75,14 @@ function AppRouter() {
         element={
           <RoleRoute allowedRoles={["CUSTOMER"]}>
             <CustomerAccount />
+          </RoleRoute>
+        }
+      />
+      <Route
+        path="/book-room/:id"
+        element={
+          <RoleRoute allowedRoles={["CUSTOMER"]}>
+            <BookRoom />
           </RoleRoute>
         }
       />

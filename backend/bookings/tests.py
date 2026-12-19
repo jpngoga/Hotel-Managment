@@ -428,27 +428,87 @@ class BookingAPITests(APITestCase):
             Booking.BookingStatus.CANCELLED
         )
 
-    def test_customer_cannot_cancel_booking(self):
+    def test_customer_can_cancel_own_booking(self):
         booking = self.create_confirmed_booking()
 
         self.client.force_authenticate(user=self.customer)
 
         response = self.client.post(
             reverse('booking-cancel', args=[booking.pk]),
-            {'reason': 'Customer cancellation.'},
+            {'reason': 'Change of travel plans.'},
             format='json'
         )
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_403_FORBIDDEN
+            status.HTTP_200_OK
+        )
+
+        booking.refresh_from_db()
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.CANCELLED
         )
 
         self.assertEqual(
             BookingCancellation.objects.count(),
-            0
+            1
         )
 
+        cancellation = BookingCancellation.objects.get(
+            booking=booking
+        )
+
+        self.assertEqual(
+            cancellation.cancelled_by,
+            self.customer
+        )
+
+
+def test_customer_cannot_cancel_another_customers_booking(self):
+    User = get_user_model()
+
+    another_customer = User.objects.create_user(
+        username='customer2',
+        password='TestPassword123!',
+        role='CUSTOMER'
+    )
+
+    booking = Booking.objects.create(
+        customer=another_customer,
+        room=self.room,
+        check_in=self.today,
+        check_out=self.today + timedelta(days=3),
+        number_of_guests=2,
+        total_price=300,
+        status=Booking.BookingStatus.CONFIRMED
+    )
+
+    self.client.force_authenticate(user=self.customer)
+
+    response = self.client.post(
+        reverse('booking-cancel', args=[booking.pk]),
+        {'reason': 'Attempt to cancel another booking.'},
+        format='json'
+    )
+
+    self.assertEqual(
+        response.status_code,
+        status.HTTP_404_NOT_FOUND
+    )
+
+    booking.refresh_from_db()
+
+    self.assertEqual(
+        booking.status,
+        Booking.BookingStatus.CONFIRMED
+    )
+
+    self.assertEqual(
+        BookingCancellation.objects.count(),
+        0
+    )
     def test_cancellation_requires_a_reason(self):
         booking = self.create_confirmed_booking()
 

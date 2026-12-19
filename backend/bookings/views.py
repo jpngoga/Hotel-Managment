@@ -650,7 +650,6 @@ class BookingCheckOutView(generics.GenericAPIView):
             },
             status=status.HTTP_200_OK
         )
-
 class BookingCancellationView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated]
@@ -659,8 +658,8 @@ class BookingCancellationView(generics.GenericAPIView):
         summary="Cancel a booking",
         description=(
             "Cancels a pending or confirmed booking. "
-            "Only authenticated staff members can perform this action. "
-            "A cancellation reason is required."
+            "Staff can cancel any booking. Customers can only "
+            "cancel their own bookings. A cancellation reason is required."
         ),
         request=BookingCancellationRequestSerializer,
         responses={
@@ -672,7 +671,7 @@ class BookingCancellationView(generics.GenericAPIView):
                 )
             ),
             403: OpenApiResponse(
-                description="Only staff members can cancel bookings."
+                description="You are not permitted to cancel this booking."
             ),
             404: OpenApiResponse(
                 description="Booking not found."
@@ -681,9 +680,13 @@ class BookingCancellationView(generics.GenericAPIView):
     )
     def post(self, request, pk):
 
-        if not request.user.is_staff:
+        if request.user.is_staff:
+            bookings = Booking.objects.all()
+        elif request.user.role == 'CUSTOMER':
+            bookings = Booking.objects.filter(customer=request.user)
+        else:
             raise PermissionDenied(
-                "Only staff members can cancel bookings."
+                "Only staff members and customers can cancel bookings."
             )
 
         reason = request.data.get('reason', '').strip()
@@ -695,7 +698,7 @@ class BookingCancellationView(generics.GenericAPIView):
 
         with transaction.atomic():
             booking = get_object_or_404(
-                Booking.objects.select_for_update(),
+                bookings.select_for_update(),
                 pk=pk
             )
 
@@ -727,6 +730,7 @@ class BookingCancellationView(generics.GenericAPIView):
             },
             status=status.HTTP_200_OK
         )
+
 class CustomerBookingListView(generics.ListAPIView):
 
     serializer_class = CustomerBookingSerializer

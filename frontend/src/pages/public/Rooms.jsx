@@ -164,8 +164,9 @@ function Rooms() {
         {!loading && !error && rooms.length > 0 && (
           <div className="public-rooms-grid">
             {rooms.map((room, index) => {
-              const available = room.status?.toUpperCase() === "VACANT";
-
+              const available = ["VACANT", "AVAILABLE"].includes(
+                room.status?.toUpperCase(),
+              );
               return (
                 <article className="public-room-card" key={room.id}>
                   <Link

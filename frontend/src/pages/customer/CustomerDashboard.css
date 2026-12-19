@@ -374,3 +374,87 @@
     flex-wrap: wrap;
   }
 }
+
+.cancellation-panel {
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff8f5;
+  border: 1px solid #e7c9bd;
+  border-radius: 12px;
+}
+
+.cancellation-panel h3 {
+  margin-top: 0;
+  color: #8b3a2b;
+}
+
+.cancellation-panel textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #d6c5bd;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.cancellation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cancellation-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cancellation-actions button:last-child {
+  background: #a83232;
+  color: white;
+}
+
+.cancellation-actions button:first-child {
+  background: #e8e2dc;
+  color: #302820;
+}
+
+.cancellation-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancellation-error {
+  color: #b42318;
+}
+
+.cancellation-success {
+  margin-top: 16px;
+  color: #187443;
+  font-weight: 600;
+}
+.cancel-booking-btn {
+  padding: 9px 14px;
+  background: #a83232;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cancel-booking-btn:hover {
+  background: #842626;
+}
+
+.cancel-booking-btn:focus-visible {
+  outline: 3px solid #e7a5a5;
+  outline-offset: 2px;
+}
