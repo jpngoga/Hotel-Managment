@@ -115,6 +115,7 @@ function App() {
   const [showEmployeeForm, setShowEmployeeForm] = useState(false);
   const [savingEmployee, setSavingEmployee] = useState(false);
   const [employeeMessage, setEmployeeMessage] = useState("");
+  const [employeeToChangeStatus, setEmployeeToChangeStatus] = useState(null);
 
   // Fetch dashboard statistics and bookings
   useEffect(() => {
@@ -359,7 +360,38 @@ function App() {
       setSavingEmployee(false);
     }
   };
+  const handleEmployeeStatusChange = (employee) => {
+    setEmployeeToChangeStatus(employee);
+  };
+  const confirmEmployeeStatusChange = async () => {
+    if (!employeeToChangeStatus) return;
 
+    const employee = employeeToChangeStatus;
+    const isInactive = employee.employment_status === "INACTIVE";
+
+    setEmployeesError("");
+    setEmployeeMessage("");
+
+    try {
+      await apiRequest(`/employees/${employee.id}/`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          employment_status: isInactive ? "ACTIVE" : "INACTIVE",
+        }),
+      });
+
+      setEmployeeMessage(
+        isInactive
+          ? "Employee reactivated successfully!"
+          : "Employee deactivated successfully!",
+      );
+
+      setEmployeeToChangeStatus(null);
+      await fetchEmployees();
+    } catch (error) {
+      setEmployeesError(error.message);
+    }
+  };
   useEffect(() => {
     if (user && selectedPage === "Reports") {
       fetchReportData();
@@ -775,8 +807,12 @@ function App() {
         openEditEmployeeForm={openEditEmployeeForm}
         setEditingEmployee={setEditingEmployee}
         handleEmployeeSubmit={handleEmployeeSubmit}
+        handleEmployeeStatusChange={handleEmployeeStatusChange}
         handleEmployeeFormChange={handleEmployeeFormChange}
         emptyEmployeeForm={emptyEmployeeForm}
+        employeeToChangeStatus={employeeToChangeStatus}
+        setEmployeeToChangeStatus={setEmployeeToChangeStatus}
+        confirmEmployeeStatusChange={confirmEmployeeStatusChange}
       />
     ),
 

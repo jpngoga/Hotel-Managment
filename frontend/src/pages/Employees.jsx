@@ -15,8 +15,12 @@ function Employees({
   savingEmployee,
   openAddEmployeeForm,
   handleEmployeeSubmit,
+  handleEmployeeStatusChange,
   handleEmployeeFormChange,
   emptyEmployeeForm,
+  employeeToChangeStatus,
+  setEmployeeToChangeStatus,
+  confirmEmployeeStatusChange,
 }) {
   return (
     <div className="page-content">
@@ -199,11 +203,74 @@ function Employees({
                       >
                         Edit
                       </button>
+                      <button
+                        type="button"
+                        className="employee-status-btn"
+                        onClick={() => handleEmployeeStatusChange(employee)}
+                      >
+                        {employee.employment_status === "INACTIVE"
+                          ? "Reactivate"
+                          : "Deactivate"}
+                      </button>
                     </td>
                   </tr>
                 ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {employeeToChangeStatus && (
+        <div className="employee-modal-overlay">
+          <div
+            className="employee-confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="employee-modal-title"
+          >
+            <h3 id="employee-modal-title">
+              {employeeToChangeStatus.employment_status === "INACTIVE"
+                ? "Reactivate Employee"
+                : "Deactivate Employee"}
+            </h3>
+
+            <p>
+              Are you sure you want to{" "}
+              {employeeToChangeStatus.employment_status === "INACTIVE"
+                ? "reactivate"
+                : "deactivate"}{" "}
+              <strong>{employeeToChangeStatus.full_name}</strong>?
+            </p>
+
+            <p className="employee-modal-warning">
+              {employeeToChangeStatus.employment_status === "INACTIVE"
+                ? "This employee will be marked as active."
+                : "This employee will be marked as inactive. Their records will be preserved."}
+            </p>
+
+            <div className="employee-modal-actions">
+              <button
+                type="button"
+                className="employee-modal-cancel"
+                onClick={() => setEmployeeToChangeStatus(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className={
+                  employeeToChangeStatus.employment_status === "INACTIVE"
+                    ? "employee-modal-reactivate"
+                    : "employee-modal-deactivate"
+                }
+                onClick={confirmEmployeeStatusChange}
+              >
+                {employeeToChangeStatus.employment_status === "INACTIVE"
+                  ? "Yes, Reactivate"
+                  : "Yes, Deactivate"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
