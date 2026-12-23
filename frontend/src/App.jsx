@@ -111,6 +111,7 @@ function App() {
   };
 
   const [employeeForm, setEmployeeForm] = useState(emptyEmployeeForm);
+  const [editingEmployee, setEditingEmployee] = useState(null);
   const [showEmployeeForm, setShowEmployeeForm] = useState(false);
   const [savingEmployee, setSavingEmployee] = useState(false);
   const [employeeMessage, setEmployeeMessage] = useState("");
@@ -286,7 +287,24 @@ function App() {
   };
 
   const openAddEmployeeForm = () => {
+    setEditingEmployee(null);
     setEmployeeForm(emptyEmployeeForm);
+    setEmployeeMessage("");
+    setEmployeesError("");
+    setShowEmployeeForm(true);
+  };
+  const openEditEmployeeForm = (employee) => {
+    setEditingEmployee(employee);
+    setEmployeeForm({
+      full_name: employee.full_name || "",
+      email: employee.email || "",
+      phone: employee.phone || "",
+      position: employee.position || "",
+      salary: employee.salary ?? "",
+      hire_date: employee.hire_date || "",
+      employment_status: employee.employment_status || "ACTIVE",
+      address: employee.address || "",
+    });
     setEmployeeMessage("");
     setEmployeesError("");
     setShowEmployeeForm(true);
@@ -309,16 +327,29 @@ function App() {
     setEmployeeMessage("");
 
     try {
-      await apiRequest("/employees/", {
-        method: "POST",
-        body: JSON.stringify({
-          ...employeeForm,
-          salary: Number(employeeForm.salary),
-        }),
-      });
+      const employeeData = {
+        ...employeeForm,
+        salary: Number(employeeForm.salary),
+      };
 
-      setEmployeeMessage("Employee added successfully!");
+      if (editingEmployee) {
+        await apiRequest(`/employees/${editingEmployee.id}/`, {
+          method: "PATCH",
+          body: JSON.stringify(employeeData),
+        });
+
+        setEmployeeMessage("Employee updated successfully!");
+      } else {
+        await apiRequest("/employees/", {
+          method: "POST",
+          body: JSON.stringify(employeeData),
+        });
+
+        setEmployeeMessage("Employee added successfully!");
+      }
+
       setEmployeeForm(emptyEmployeeForm);
+      setEditingEmployee(null);
       setShowEmployeeForm(false);
 
       await fetchEmployees();
@@ -730,6 +761,7 @@ function App() {
       <Employees
         employees={employees}
         employeesLoading={employeesLoading}
+        editingEmployee={editingEmployee}
         employeesError={employeesError}
         employeeSearch={employeeSearch}
         setEmployeeSearch={setEmployeeSearch}
@@ -740,6 +772,8 @@ function App() {
         setEmployeeForm={setEmployeeForm}
         savingEmployee={savingEmployee}
         openAddEmployeeForm={openAddEmployeeForm}
+        openEditEmployeeForm={openEditEmployeeForm}
+        setEditingEmployee={setEditingEmployee}
         handleEmployeeSubmit={handleEmployeeSubmit}
         handleEmployeeFormChange={handleEmployeeFormChange}
         emptyEmployeeForm={emptyEmployeeForm}

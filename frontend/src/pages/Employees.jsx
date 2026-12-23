@@ -2,6 +2,9 @@ function Employees({
   employees,
   employeesLoading,
   employeesError,
+  editingEmployee,
+  setEditingEmployee,
+  openEditEmployeeForm,
   employeeSearch,
   setEmployeeSearch,
   employeeMessage,
@@ -23,9 +26,7 @@ function Employees({
           <p>View and manage your hotel staff.</p>
         </div>
 
-        <button onClick={openAddEmployeeForm}>
-          + Add Employee
-        </button>
+        <button onClick={openAddEmployeeForm}>+ Add Employee</button>
 
         {employeeMessage && (
           <p className="success-message">{employeeMessage}</p>
@@ -33,8 +34,7 @@ function Employees({
 
         {showEmployeeForm && (
           <form onSubmit={handleEmployeeSubmit} className="employee-form">
-            <h3>Add New Employee</h3>
-
+            <h3>{editingEmployee ? "Edit Employee" : "Add New Employee"}</h3>
             <label>Full Name</label>
             <input
               name="full_name"
@@ -113,7 +113,11 @@ function Employees({
 
             <div className="employee-form-actions">
               <button type="submit" disabled={savingEmployee}>
-                {savingEmployee ? "Saving..." : "Save Employee"}
+                {savingEmployee
+                  ? "Saving..."
+                  : editingEmployee
+                    ? "Update Employee"
+                    : "Save Employee"}{" "}
               </button>
 
               <button
@@ -121,6 +125,7 @@ function Employees({
                 onClick={() => {
                   setShowEmployeeForm(false);
                   setEmployeeForm(emptyEmployeeForm);
+                  setEditingEmployee(null);
                 }}
               >
                 Cancel
@@ -129,7 +134,6 @@ function Employees({
           </form>
         )}
       </div>
-
       <input
         type="text"
         placeholder="Search by name, email or position..."
@@ -139,15 +143,10 @@ function Employees({
       />
 
       {employeesLoading && <p>Loading employees...</p>}
-
-      {employeesError && (
-        <p className="error-message">{employeesError}</p>
+      {employeesError && <p className="error-message">{employeesError}</p>}
+      {!employeesLoading && !employeesError && employees.length === 0 && (
+        <p>No employees found.</p>
       )}
-
-      {!employeesLoading &&
-        !employeesError &&
-        employees.length === 0 && <p>No employees found.</p>}
-
       {!employeesLoading && employees.length > 0 && (
         <div className="table-container">
           <table>
@@ -160,6 +159,7 @@ function Employees({
                 <th>Salary</th>
                 <th>Hire Date</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
@@ -180,18 +180,25 @@ function Employees({
                     <td>{employee.email}</td>
                     <td>{employee.phone || "N/A"}</td>
                     <td>{employee.position}</td>
-                    <td>
-                      RWF {Number(employee.salary).toLocaleString()}
-                    </td>
+                    <td>RWF {Number(employee.salary).toLocaleString()}</td>
                     <td>{employee.hire_date || "N/A"}</td>
                     <td>
                       <span
-                        className={`employee-status ${
-                          (employee.employment_status || "").toLowerCase()
-                        }`}
+                        className={`employee-status ${(
+                          employee.employment_status || ""
+                        ).toLowerCase()}`}
                       >
                         {employee.employment_status || "N/A"}
                       </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="employee-edit-btn"
+                        onClick={() => openEditEmployeeForm(employee)}
+                      >
+                        Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
