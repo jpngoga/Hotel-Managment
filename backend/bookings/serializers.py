@@ -52,6 +52,9 @@ class BookingSerializer(serializers.ModelSerializer):
         serializers.DecimalField(max_digits=10, decimal_places=2)
     )
     def get_outstanding_balance(self, obj):
+        if obj.status == Booking.BookingStatus.CANCELLED:
+         return 0
+
         return max(
             obj.total_price - self.get_amount_paid(obj),
             0
@@ -183,10 +186,13 @@ class CustomerBookingSerializer(serializers.ModelSerializer):
         )['total'] or 0
 
     def get_outstanding_balance(self, obj):
-        return max(
-            obj.total_price - self.get_amount_paid(obj),
-            0
-        )
+     if obj.status == Booking.BookingStatus.CANCELLED:
+         return 0
+
+     return max(
+         obj.total_price - self.get_amount_paid(obj),
+         0
+     )
 
     def get_payment_status(self, obj):
         amount_paid = self.get_amount_paid(obj)

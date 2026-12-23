@@ -9,8 +9,12 @@ from django.utils import timezone
 
 from rooms.models import Room
 from .models import Booking, BookingCancellation
-from .serializers import BookingSerializer
+from .serializers import (
+    BookingSerializer,
+    CustomerBookingSerializer,
+)
 
+from payments.models import Payment
 
 class BookingSerializerTests(TestCase):
 
@@ -58,7 +62,73 @@ class BookingSerializerTests(TestCase):
         self.assertFalse(serializer.is_valid())
         self.assertIn('non_field_errors', serializer.errors)
 
+    def create_test_booking(self, booking_status):
+        User = get_user_model()
 
+        customer = User.objects.create_user(
+            username=f"customer_{booking_status.lower()}",
+            password="TestPassword123!",
+            role="CUSTOMER"
+        )
+
+        return Booking.objects.create(
+            customer=customer,
+            room=self.room,
+            check_in=self.today + timedelta(days=2),
+            check_out=self.today + timedelta(days=5),
+            number_of_guests=2,
+            total_price=300,
+            status=booking_status
+        )
+
+    def test_cancelled_unpaid_booking_has_zero_balance(self):
+        booking = self.create_test_booking(
+            Booking.BookingStatus.CANCELLED
+        )
+
+        for serializer_class in (
+            BookingSerializer,
+            CustomerBookingSerializer
+        ):
+            serializer = serializer_class(booking)
+
+            self.assertEqual(
+                serializer.data['outstanding_balance'],
+                0
+            )
+
+            self.assertEqual(
+                serializer.data['amount_paid'],
+                0
+            )
+
+    def test_cancelled_partially_paid_booking_has_zero_balance(self):
+        booking = self.create_test_booking(
+            Booking.BookingStatus.CANCELLED
+        )
+
+        Payment.objects.create(
+            booking=booking,
+            amount=100,
+            payment_method=Payment.PaymentMethod.CASH,
+            status=Payment.PaymentStatus.COMPLETED
+        )
+
+        for serializer_class in (
+            BookingSerializer,
+            CustomerBookingSerializer
+        ):
+            serializer = serializer_class(booking)
+
+            self.assertEqual(
+                serializer.data['outstanding_balance'],
+                0
+            )
+
+            self.assertEqual(
+                serializer.data['amount_paid'],
+                100
+            )
 class BookingAPITests(APITestCase):
 
     def setUp(self):

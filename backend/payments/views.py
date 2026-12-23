@@ -22,7 +22,6 @@ from .serializers import (
 )
 
 class PaymentListCreateView(generics.ListCreateAPIView):
-
     serializer_class = PaymentSerializer
 
     def get_permissions(self):
@@ -34,7 +33,6 @@ class PaymentListCreateView(generics.ListCreateAPIView):
             'booking__customer',
             'booking__room'
         ).order_by('-created_at')
-
 
     def perform_create(self, serializer):
         payment_method = serializer.validated_data['payment_method']
@@ -51,13 +49,22 @@ class PaymentListCreateView(generics.ListCreateAPIView):
                 status=Payment.PaymentStatus.PENDING,
                 payment_date=None
             )
+
+
 class PaymentDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PaymentSerializer
+
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [IsAdminOrReceptionist()]
-
         return [IsAdminOnly()]
+
+    def perform_destroy(self, instance):
+        if instance.status == Payment.PaymentStatus.COMPLETED:
+            raise ValidationError(
+                "Completed payment records cannot be deleted."
+            )
+        instance.delete()
 
     def get_queryset(self):
         return Payment.objects.select_related(
