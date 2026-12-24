@@ -1,9 +1,39 @@
+import { useState } from "react";
 function Reports({
   dashboardData,
   reportLoading,
   dashboardError,
   fetchReportData,
+  analyticsData,
+  analyticsLoading,
+  analyticsError,
+  fetchAnalyticsData,
 }) {
+  const today = new Date();
+  const localDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  const [startDate, setStartDate] = useState(localDate(firstDayOfMonth));
+  const [endDate, setEndDate] = useState(localDate(today));
+  const bookingTrends = analyticsData?.booking_trends || [];
+  const revenueTrends = analyticsData?.revenue_trends || [];
+
+  const maxBookings = Math.max(
+    ...bookingTrends.map((item) => item.bookings),
+    1,
+  );
+
+  const maxRevenue = Math.max(
+    ...revenueTrends.map((item) => Number(item.revenue)),
+    1,
+  );
   return (
     <div className="page-content">
       <div className="page-heading">
@@ -18,10 +48,41 @@ function Reports({
       </div>
 
       {reportLoading && <p>Loading reports...</p>}
+      <div className="analytics-filters">
+        <div>
+          <label htmlFor="report-start-date">Start Date</label>
+          <input
+            id="report-start-date"
+            type="date"
+            value={startDate}
+            max={endDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
+        </div>
 
-      {dashboardError && (
-        <p className="error-message">{dashboardError}</p>
-      )}
+        <div>
+          <label htmlFor="report-end-date">End Date</label>
+          <input
+            id="report-end-date"
+            type="date"
+            value={endDate}
+            min={startDate}
+            max={localDate(today)}
+            onChange={(e) => setEndDate(e.target.value)}
+          />
+        </div>
+
+        <button
+          onClick={() => fetchAnalyticsData(startDate, endDate)}
+          disabled={analyticsLoading || !startDate || !endDate}
+        >
+          {analyticsLoading ? "Loading Analytics..." : "Generate Analytics"}
+        </button>
+      </div>
+
+      {analyticsError && <p className="error-message">{analyticsError}</p>}
+
+      {dashboardError && <p className="error-message">{dashboardError}</p>}
 
       {dashboardData && !reportLoading && (
         <div className="report-grid">
@@ -77,11 +138,132 @@ function Reports({
 
           <div className="stat-card">
             <p>Total Revenue</p>
-            <h2>
-              RWF {Number(dashboardData.total_revenue).toLocaleString()}
-            </h2>
+            <h2>RWF {Number(dashboardData.total_revenue).toLocaleString()}</h2>
           </div>
         </div>
+      )}
+      {analyticsLoading && <p>Generating analytics...</p>}
+
+      {analyticsData && !analyticsLoading && (
+        <section className="analytics-section">
+          <h2>Performance Analytics</h2>
+
+          <p>
+            Reporting period: {analyticsData.start_date} to{" "}
+            {analyticsData.end_date}
+          </p>
+
+          <div className="report-grid">
+            <div className="stat-card">
+              <p>Total Bookings</p>
+              <h2>{analyticsData.total_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Pending Bookings</p>
+              <h2>{analyticsData.pending_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Confirmed Bookings</p>
+              <h2>{analyticsData.confirmed_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Checked-in Bookings</p>
+              <h2>{analyticsData.checked_in_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Completed Bookings</p>
+              <h2>{analyticsData.completed_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Cancelled Bookings</p>
+              <h2>{analyticsData.cancelled_bookings}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Period Revenue</p>
+              <h2>
+                RWF {Number(analyticsData.total_revenue).toLocaleString()}
+              </h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Occupied Room Nights</p>
+              <h2>{analyticsData.occupied_room_nights}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Total Room Nights</p>
+              <h2>{analyticsData.total_room_nights}</h2>
+            </div>
+
+            <div className="stat-card">
+              <p>Occupancy Rate</p>
+              <h2>{analyticsData.occupancy_rate}%</h2>
+            </div>
+          </div>
+          <div className="analytics-charts">
+            <div className="chart-card">
+              <h3>Daily Booking Trends</h3>
+
+              {bookingTrends.length === 0 ? (
+                <p>No booking data for this period.</p>
+              ) : (
+                <div className="trend-chart">
+                  {bookingTrends.map((item) => (
+                    <div className="trend-column" key={item.period}>
+                      <span>{item.bookings}</span>
+
+                      <div className="trend-bar-container">
+                        <div
+                          className="trend-bar booking-bar"
+                          style={{
+                            height: `${(item.bookings / maxBookings) * 100}%`,
+                          }}
+                        />
+                      </div>
+
+                      <small>{item.period.slice(5)}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="chart-card">
+              <h3>Daily Revenue Trends</h3>
+
+              {revenueTrends.length === 0 ? (
+                <p>No revenue data for this period.</p>
+              ) : (
+                <div className="trend-chart">
+                  {revenueTrends.map((item) => (
+                    <div className="trend-column" key={item.period}>
+                      <span>{Number(item.revenue).toLocaleString()}</span>
+
+                      <div className="trend-bar-container">
+                        <div
+                          className="trend-bar revenue-bar"
+                          style={{
+                            height: `${
+                              (Number(item.revenue) / maxRevenue) * 100
+                            }%`,
+                          }}
+                        />
+                      </div>
+
+                      <small>{item.period.slice(5)}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
       )}
     </div>
   );

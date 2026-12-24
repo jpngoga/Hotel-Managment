@@ -84,6 +84,9 @@ function App() {
   const [employeeSearch, setEmployeeSearch] = useState("");
 
   const [reportLoading, setReportLoading] = useState(false);
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState("");
 
   const emptyRoomForm = {
     room_number: "",
@@ -284,6 +287,26 @@ function App() {
       setDashboardError(error.message);
     } finally {
       setReportLoading(false);
+    }
+  };
+
+  const fetchAnalyticsData = async (startDate, endDate) => {
+    setAnalyticsLoading(true);
+    setAnalyticsError("");
+
+    try {
+      const params = new URLSearchParams({
+        start_date: startDate,
+        end_date: endDate,
+      });
+
+      const data = await apiRequest(`/reports/analytics/?${params.toString()}`);
+
+      setAnalyticsData(data);
+    } catch (error) {
+      setAnalyticsError(error.message);
+    } finally {
+      setAnalyticsLoading(false);
     }
   };
 
@@ -843,6 +866,10 @@ function App() {
         reportLoading={reportLoading}
         dashboardError={dashboardError}
         fetchReportData={fetchReportData}
+        analyticsData={analyticsData}
+        analyticsLoading={analyticsLoading}
+        analyticsError={analyticsError}
+        fetchAnalyticsData={fetchAnalyticsData}
       />
     ),
   };
