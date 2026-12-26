@@ -22,6 +22,72 @@ function Reports({
 
   const [startDate, setStartDate] = useState(localDate(firstDayOfMonth));
   const [endDate, setEndDate] = useState(localDate(today));
+
+  const handleExportCSV = () => {
+    if (!analyticsData) return;
+
+    const rows = [
+      ["GrandStay Hotel - Performance Analytics"],
+      ["Start Date", analyticsData.start_date],
+      ["End Date", analyticsData.end_date],
+      [],
+      ["Summary"],
+      ["Metric", "Value"],
+      ["Total Bookings", analyticsData.total_bookings],
+      ["Pending Bookings", analyticsData.pending_bookings],
+      ["Confirmed Bookings", analyticsData.confirmed_bookings],
+      ["Checked-in Bookings", analyticsData.checked_in_bookings],
+      ["Completed Bookings", analyticsData.completed_bookings],
+      ["Cancelled Bookings", analyticsData.cancelled_bookings],
+      ["Total Revenue", analyticsData.total_revenue],
+      ["Occupied Room Nights", analyticsData.occupied_room_nights],
+      ["Total Room Nights", analyticsData.total_room_nights],
+      ["Occupancy Rate", analyticsData.occupancy_rate],
+      [],
+      ["Booking Trends"],
+      ["Date", "Bookings"],
+      ...(analyticsData.booking_trends || []).map((item) => [
+        item.period,
+        item.bookings,
+      ]),
+      [],
+      ["Revenue Trends"],
+      ["Date", "Revenue"],
+      ...(analyticsData.revenue_trends || []).map((item) => [
+        item.period,
+        item.revenue,
+      ]),
+    ];
+
+    const csv = rows
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+          .join(","),
+      )
+      .join("\n");
+
+    const blob = new Blob([`\uFEFF${csv}`], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `grandstay-analytics-${analyticsData.start_date}-to-${analyticsData.end_date}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
   const bookingTrends = analyticsData?.booking_trends || [];
   const revenueTrends = analyticsData?.revenue_trends || [];
 
@@ -35,7 +101,8 @@ function Reports({
     1,
   );
   return (
-    <div className="page-content">
+    <div className="page-content reports-page">
+      {" "}
       <div className="page-heading">
         <div>
           <h2>Hotel Reports</h2>
@@ -46,7 +113,6 @@ function Reports({
           {reportLoading ? "Refreshing..." : "Refresh Reports"}
         </button>
       </div>
-
       {reportLoading && <p>Loading reports...</p>}
       <div className="analytics-filters">
         <div>
@@ -79,11 +145,8 @@ function Reports({
           {analyticsLoading ? "Loading Analytics..." : "Generate Analytics"}
         </button>
       </div>
-
       {analyticsError && <p className="error-message">{analyticsError}</p>}
-
       {dashboardError && <p className="error-message">{dashboardError}</p>}
-
       {dashboardData && !reportLoading && (
         <div className="report-grid">
           <div className="stat-card">
@@ -143,7 +206,6 @@ function Reports({
         </div>
       )}
       {analyticsLoading && <p>Generating analytics...</p>}
-
       {analyticsData && !analyticsLoading && (
         <section className="analytics-section">
           <h2>Performance Analytics</h2>
@@ -152,6 +214,16 @@ function Reports({
             Reporting period: {analyticsData.start_date} to{" "}
             {analyticsData.end_date}
           </p>
+
+          <div className="analytics-actions">
+            <button type="button" onClick={handleExportCSV}>
+              Export CSV
+            </button>
+
+            <button type="button" onClick={handlePrint}>
+              Print / Save PDF
+            </button>
+          </div>
 
           <div className="report-grid">
             <div className="stat-card">
