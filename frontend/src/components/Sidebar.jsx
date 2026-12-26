@@ -11,6 +11,7 @@ import {
   Settings,
   Wrench,
   LogOut,
+  MessageSquare,
 } from "lucide-react";
 
 const navigation = [
@@ -25,6 +26,7 @@ const navigation = [
   { name: "Payments", icon: CreditCard },
   { name: "Employees", icon: UserCog },
   { name: "Reports", icon: BarChart3 },
+  { name: "Messages", icon: MessageSquare },
 ];
 
 function Sidebar({ selectedPage, setSelectedPage, onLogout, loggingOut }) {

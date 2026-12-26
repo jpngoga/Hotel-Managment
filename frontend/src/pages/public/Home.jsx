@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import bedroomPhoto from "../../assets/optimized/Bedroom2.jpg";
 import poolPhoto from "../../assets/optimized/Pools2.jpg";
 import restaurantPhoto from "../../assets/optimized/Resto1.jpg";
@@ -8,9 +8,10 @@ import roomPhoto4 from "../../assets/optimized/Bedroom4-room.jpg";
 import roomPhoto5 from "../../assets/optimized/Bedroom5-room.jpg";
 import roomPhoto6 from "../../assets/optimized/Bedroom6-room.jpg";
 import roomPhoto7 from "../../assets/optimized/Bedroom7-room.jpg";
+import PublicNavbar from "../../components/public/PublicNavbar";
+import PublicFooter from "../../components/public/PublicFooter";
 
 import {
-  BedDouble,
   Wifi,
   Coffee,
   Waves,
@@ -20,17 +21,7 @@ import {
 
 import "./Home.css";
 
-function getStoredUser() {
-  try {
-    const savedUser = sessionStorage.getItem("hotel_user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  } catch {
-    return null;
-  }
-}
-
 function Home() {
-  const currentUser = getStoredUser();
   const amenities = [
     { name: "Free Wi-Fi", icon: Wifi },
     { name: "Swimming Pool", icon: Waves },
@@ -69,30 +60,7 @@ function Home() {
   ];
   return (
     <div className="home-page">
-      <header className="public-navbar">
-        <Link to="/" className="public-brand">
-          <BedDouble size={28} />
-          <span>GrandStay</span>
-        </Link>
-
-        <nav className="public-nav-links">
-          <NavLink to="/" end>
-            Home
-          </NavLink>
-          <NavLink to="/rooms">Rooms</NavLink>
-
-          {currentUser?.role === "CUSTOMER" ? (
-            <Link to="/my-account">My Account</Link>
-          ) : (
-            <>
-              <Link to="/login">Sign In</Link>
-              <Link to="/register" className="nav-register">
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
+      <PublicNavbar />
 
       <section className="home-hero">
         <div className="hero-overlay">
@@ -236,9 +204,7 @@ function Home() {
         </Link>
       </section>
 
-      <footer className="public-footer">
-        <p>© 2026 GrandStay Hotel. All rights reserved.</p>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

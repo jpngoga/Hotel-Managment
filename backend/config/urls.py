@@ -18,6 +18,7 @@ urlpatterns = [
     path('api/payments/', include('payments.urls')),
     path('api/employees/', include('employees.urls')),
     path('api/reports/', include('reports.urls')),
+    path('api/contact/', include('contact.urls')),
 ]
 
 if spectacular_views is not None:

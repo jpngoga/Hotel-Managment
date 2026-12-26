@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import PublicNavbar from "../../components/public/PublicNavbar";
+import PublicFooter from "../../components/public/PublicFooter";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -136,30 +138,7 @@ function RoomDetails() {
   );
   return (
     <main className="room-details-page">
-      <header className="public-rooms-navbar">
-        <Link to="/" className="public-rooms-brand">
-          <BedDouble size={27} />
-          <span>GrandStay</span>
-        </Link>
-
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/rooms" className="active">
-            Rooms
-          </Link>
-
-          {currentUser?.role === "CUSTOMER" ? (
-            <Link to="/my-account">My Account</Link>
-          ) : (
-            <>
-              <Link to="/login">Sign In</Link>
-              <Link to="/register" className="rooms-register-link">
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
+      <PublicNavbar />
 
       <div className="room-details-container">
         <Link to="/rooms" className="room-details-back">
@@ -288,11 +267,7 @@ function RoomDetails() {
         </div>
       </div>
 
-      <footer className="public-rooms-footer">
-        <p>
-          © {new Date().getFullYear()} GrandStay Hotel. All rights reserved.
-        </p>
-      </footer>
+      <PublicFooter />
     </main>
   );
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { BedDouble, Users, ArrowRight, LoaderCircle } from "lucide-react";
 import { apiRequest } from "../../services/api";
+import PublicNavbar from "../../components/public/PublicNavbar";
+import PublicFooter from "../../components/public/PublicFooter";
 
 import roomPhoto1 from "../../assets/optimized/Bedroom2-room.jpg";
 import roomPhoto2 from "../../assets/optimized/Bedroom3-room.jpg";
@@ -48,17 +50,7 @@ function formatPrice(price) {
   return Number(price).toLocaleString();
 }
 
-function getStoredUser() {
-  try {
-    const savedUser = sessionStorage.getItem("hotel_user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  } catch {
-    return null;
-  }
-}
-
 function Rooms() {
-  const currentUser = getStoredUser();
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -90,31 +82,7 @@ function Rooms() {
 
   return (
     <main className="public-rooms-page">
-      <header className="public-rooms-navbar">
-        <Link to="/" className="public-rooms-brand">
-          <BedDouble size={27} />
-          <span>GrandStay</span>
-        </Link>
-
-        <nav>
-          <NavLink to="/" end>
-            Home
-          </NavLink>
-
-          <NavLink to="/rooms">Rooms</NavLink>
-
-          {currentUser?.role === "CUSTOMER" ? (
-            <Link to="/my-account">My Account</Link>
-          ) : (
-            <>
-              <Link to="/login">Sign In</Link>
-              <Link to="/register" className="rooms-register-link">
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
+      <PublicNavbar />
 
       <section className="rooms-page-hero">
         <span>ACCOMMODATION AT GRANDSTAY</span>
@@ -233,11 +201,7 @@ function Rooms() {
         )}
       </section>
 
-      <footer className="public-rooms-footer">
-        <p>
-          © {new Date().getFullYear()} GrandStay Hotel. All rights reserved.
-        </p>
-      </footer>
+      <PublicFooter />
     </main>
   );
 }

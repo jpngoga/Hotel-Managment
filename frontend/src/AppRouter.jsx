@@ -7,6 +7,8 @@ import Home from "./pages/public/Home";
 import Register from "./pages/public/Register";
 import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import BookRoom from "./pages/customer/BookRoom";
+import About from "./pages/public/About";
+import Contact from "./pages/public/Contact";
 
 function getStoredUser() {
   try {
@@ -55,6 +57,8 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<Register />} />
 

@@ -11,6 +11,7 @@ import Customers from "./pages/Customers";
 import Employees from "./pages/Employees";
 import Payments from "./pages/Payments";
 import Reports from "./pages/Reports";
+import Messages from "./pages/Messages";
 import RoomPricingPlans from "./pages/RoomPricingPlans";
 import RoomServiceRecords from "./pages/RoomServiceRecords";
 
@@ -872,6 +873,7 @@ function App() {
         fetchAnalyticsData={fetchAnalyticsData}
       />
     ),
+    Messages: <Messages />,
   };
 
   return (

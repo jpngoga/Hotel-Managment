@@ -1,0 +1,175 @@
+/* GRANDSTAY SHARED PUBLIC NAVIGATION */
+
+.grandstay-public-navbar {
+  min-height: 82px;
+  padding: 16px 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: linear-gradient(110deg, #21170f, #352619);
+  border-bottom: 1px solid rgba(218, 183, 126, 0.35);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.16);
+  box-sizing: border-box;
+}
+
+.grandstay-public-brand,
+.grandstay-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e7c581;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.grandstay-public-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.grandstay-public-nav a {
+  color: #e9ddce;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.grandstay-public-nav a:hover,
+.grandstay-public-nav a.active {
+  color: #e7c581;
+}
+
+.grandstay-public-nav .grandstay-register-link {
+  padding: 11px 19px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #e4c58f, #bd965c);
+  color: #291b12;
+  font-weight: 700;
+}
+
+/* GRANDSTAY SHARED PUBLIC FOOTER */
+
+.grandstay-public-footer {
+  padding: 48px 8% 20px;
+  background: linear-gradient(110deg, #21170f, #352619);
+  color: #c9b9a5;
+}
+
+.grandstay-footer-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 45px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+}
+
+.grandstay-footer-brand p {
+  max-width: 330px;
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.grandstay-footer-logo {
+  font-size: 23px;
+}
+
+.grandstay-footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.grandstay-footer-links h3 {
+  margin: 0 0 5px;
+  color: #e7c581;
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.grandstay-footer-links a,
+.grandstay-footer-bottom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c9b9a5;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.grandstay-footer-links a:hover,
+.grandstay-footer-bottom a:hover {
+  color: #e7c581;
+}
+
+.grandstay-footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid rgba(218, 183, 126, 0.2);
+}
+
+.grandstay-footer-bottom p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 760px) {
+  .grandstay-public-navbar {
+    flex-direction: column;
+    padding: 20px 5%;
+  }
+
+  .grandstay-public-nav {
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .grandstay-footer-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .grandstay-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .grandstay-public-nav {
+    gap: 13px;
+  }
+
+  .grandstay-public-nav a {
+    font-size: 12px;
+  }
+
+  .grandstay-footer-content {
+    grid-template-columns: 1fr;
+  }
+
+  .grandstay-footer-brand {
+    grid-column: auto;
+  }
+
+  .grandstay-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
